@@ -73,3 +73,116 @@
   }
   .reservation-progress li { align-items: center; text-align: center; overflow-wrap: anywhere; }
 }
+
+.concierge-masthead { background: #ede5d8; color: #282a22; }
+.hr-resort .concierge-masthead { background: #e4ebdd; color: #253d32; }
+.concierge-masthead-frame {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+  min-height: clamp(15rem, 35vw, 27rem);
+  max-width: 96rem;
+  margin-inline: auto;
+}
+.concierge-masthead-copy {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: .8rem;
+  padding: clamp(1.5rem, 5vw, 5rem) var(--hr-edge);
+}
+.concierge-property { color: inherit; font-size: .74rem; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; min-height: 44px; display: inline-flex; align-items: center; }
+.concierge-property:hover { text-decoration: underline; text-underline-offset: .25em; }
+.concierge-masthead-copy h1 { font-size: clamp(2.75rem, 5.7vw, 5.8rem); max-width: 14ch; }
+.concierge-masthead-copy p { max-width: 38ch; line-height: 1.6; }
+.concierge-masthead-media { position: relative; min-width: 0; min-height: 100%; overflow: clip; background: #d2c7b3; }
+.hr-resort .concierge-masthead-media { background: #c5d0ba; }
+.concierge-masthead-media img { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hr-reservation .concierge-page .reservation-container { max-width: 96rem; }
+.concierge-page .hr-book-property { margin-bottom: 1.15rem; }
+.concierge-page .hr-book-property p { color: var(--hr-ink); }
+.concierge-page .hr-book-property span { color: var(--hr-muted); }
+.concierge-page .reservation-progress { gap: .4rem; padding: 0 0 .9rem; border-bottom: 1px solid var(--hr-line); margin: 0 0 clamp(1.15rem, 3vw, 2.15rem); }
+.concierge-page .reservation-progress li { min-width: 0; }
+.concierge-page .reservation-progress li > span { width: 30px; height: 30px; }
+.concierge-page .reservation-layout { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: clamp(1.15rem, 3vw, 2.6rem); }
+.hr-reservation .concierge-page .reservation-panel {
+  border: 1px solid var(--hr-line);
+  border-radius: 12px;
+  color: var(--hr-ink);
+  background: var(--hr-white);
+  padding: clamp(1.1rem, 3.4vw, 2.85rem);
+}
+.concierge-page .reservation-panel h2 { font-family: var(--hr-display); }
+.concierge-page .reservation-panel:has(.reservation-room-grid) h2 { margin-bottom: 1.2rem; }
+.concierge-page .reservation-form { gap: clamp(.95rem, 2vw, 1.5rem); }
+.concierge-page .reservation-form :is(input, select, textarea) { border-radius: 5px; border-color: #a19c8c; background: #fcfaf4; }
+.concierge-page .reservation-form > button { justify-self: start; }
+.concierge-page .reservation-panel .premium-button { background: var(--hr-forest); color: #fffdf8; border: 1px solid var(--hr-forest); border-radius: 5px; min-height: 46px; }
+.concierge-stay-type { padding: .5rem 0; border-block: 1px solid var(--hr-line); color: var(--hr-muted); }
+.hr-reservation .concierge-page .reservation-summary { padding: 0; border-radius: 12px; background: #eee7da; border: 1px solid #d3c8b5; }
+.hr-reservation .hr-resort.concierge-page .reservation-summary { background: #e4ebdd; border-color: #bdc7b7; }
+.concierge-page .reservation-summary details > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+  min-height: 66px;
+  padding: .95rem clamp(1rem, 2.5vw, 1.85rem);
+  list-style: none;
+  color: var(--hr-ink);
+  font: inherit;
+}
+.concierge-page .reservation-summary summary::-webkit-details-marker { display: none; }
+.concierge-page .reservation-summary summary > span:first-child { display: grid; gap: .22rem; min-width: 0; }
+.concierge-page .reservation-summary summary small { font-size: .73rem; color: var(--hr-muted); }
+.concierge-page .reservation-summary summary strong { font: 400 clamp(1.2rem, 2.1vw, 1.7rem)/1.16 var(--hr-display); }
+.concierge-summary-total { display: inline-flex; align-items: center; gap: .45rem; text-align: end; font-size: .8rem; font-weight: 700; }
+.concierge-summary-total svg { flex: none; }
+.concierge-page .reservation-summary details[open] .concierge-summary-total svg { transform: rotate(180deg); }
+.concierge-summary-body { padding: 0 clamp(1rem, 2.5vw, 1.85rem) 1.45rem; }
+.concierge-summary-photo { overflow: clip; border-radius: 6px; aspect-ratio: 16 / 9; background: var(--hr-sand); }
+.concierge-summary-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.concierge-page .reservation-summary .concierge-itinerary { display: grid; grid-template-columns: repeat(2,minmax(0, 1fr)); gap: .65rem; margin: 1rem 0; }
+.concierge-itinerary div { min-width: 0; }
+.concierge-itinerary dt { display: flex; align-items: center; gap: .35rem; }
+.concierge-itinerary dd { margin-top: .15rem; font-size: .91rem; font-weight: 700; }
+.concierge-summary-amenities { color: var(--hr-muted); font-size: .85rem; padding-block: .5rem; }
+.concierge-page .reservation-summary .booking-quote { margin-top: .75rem; padding-top: .75rem; border-top: 1px solid var(--hr-line); }
+.concierge-page .booking-quote .eyebrow { display: none; }
+.concierge-page .quote-heading p, .concierge-page .quote-terms, .concierge-page .reservation-help { color: #5a5143; }
+.concierge-page .reservation-room {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  background: #faf7ef;
+  border: 1px solid #cfc8b7;
+  border-radius: 9px;
+}
+.concierge-page .reservation-room.is-selected { border-color: #365549; box-shadow: inset 0 0 0 1px #365549; }
+.concierge-room-photo { position: relative; aspect-ratio: 4 / 3; min-height: 100%; margin: 0; overflow: clip; background: var(--hr-sand); }
+.concierge-room-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.concierge-room-photo .hr-room-no-photo { height: 100%; }
+.concierge-page .reservation-room .concierge-room-copy { padding: clamp(1rem, 2vw, 1.45rem); }
+.concierge-page .reservation-room h3 { font: 400 clamp(1.45rem, 2.7vw, 2.2rem)/1.1 var(--hr-display); margin: 0 0 .45rem; }
+.concierge-page .reservation-room summary { min-height: 44px; align-content: center; }
+.concierge-page .reservation-room .premium-button { white-space: normal; }
+.concierge-receipt { display: grid; gap: .75rem; }
+.concierge-reference { padding: .75rem 1rem; background: var(--hr-sand); border-inline-start: 2px solid var(--hr-forest); overflow-wrap: anywhere; }
+.concierge-contact { padding-block: 1.5rem clamp(2rem, 6vw, 4rem); }
+.concierge-contact h2 { font-size: clamp(1.8rem, 3vw, 2.6rem); }
+.reservation-service .booking-page { max-width: 96rem; }
+.reservation-service .booking-page .portal-form { border-radius: 12px; }
+@media (max-width: 960px) {
+  .concierge-page .reservation-layout { grid-template-columns: minmax(0, 1fr); }
+  .concierge-page .reservation-summary { grid-row: 1; }
+}
+@media (max-width: 680px) {
+  .concierge-masthead-frame { grid-template-columns: minmax(0,1fr); min-height: auto; }
+  .concierge-masthead-media { grid-row: 1; min-height: auto; aspect-ratio: 2.6 / 1; }
+  .concierge-masthead-copy { gap: .25rem; padding-block: .9rem 1.25rem; }
+  .concierge-masthead-copy h1 { font-size: clamp(2.25rem, 7.7vw, 3.4rem); }
+  .concierge-page .reservation-progress { grid-template-columns: repeat(5,minmax(0,1fr)); }
+  .concierge-page .reservation-progress li { font-size: .67rem; flex-direction: column; gap: .3rem; text-align: center; }
+  .concierge-page .reservation-room { grid-template-columns: minmax(0,1fr); }
+  .concierge-room-photo { min-height: 0; aspect-ratio: 16 / 9; }
+  .concierge-page .reservation-form > button { justify-self: stretch; }
+}

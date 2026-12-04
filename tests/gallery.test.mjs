@@ -382,7 +382,7 @@ test('gateway availability opens room selection only for a matching valid trip',
   const search = { arrival, departure, availability: [] };
   const url = `/booking?check_in=${arrival}&check_out=${departure}&adults=2`;
   const matching = portalRender(StayBooking, { initialSearch: search }, undefined, url);
-  assert.match(matching, /aria-current="step"[^>]*><span>2<\/span><strong>Accommodation/);
+  assert.match(matching, /aria-current="step"[^>]*><span>2<\/span><strong>Choose stay/);
   const stale = portalRender(StayBooking, { initialSearch: { ...search, arrival: departure } }, undefined, url);
   assert.match(stale, /When can we welcome you/);
   const unavailable = portalRender(StayBooking, { initialSearch: { arrival, departure } }, undefined, url);

@@ -9,7 +9,7 @@ import BookingWidget from './BookingWidget';
 import CinematicHero from './CinematicHero';
 import Directions from './Directions';
 import { Action, EditorialImage } from './Frame';
-import { editorialPhoto, photoFor } from './cinematicScenes';
+import { curatedPhotos, editorialPhoto, photoFor } from './cinematicScenes';
 import { bookingPath, diningPhoto, hotel, hotelPhoto, propertyPath } from './properties';
 import useHotelCatalogue from './useHotelCatalogue';
 import './property-story.css';
@@ -77,7 +77,7 @@ function PhotoJournal({ property, photos, loading, error, retry }) {
       <Link className="hr-text-link" to={propertyPath(property, 'gallery')}>Browse the gallery<ArrowUpRight size={17} aria-hidden="true" /></Link></div>
     {visible.length > 0 && <div className="story-photo-spread">{visible.map(photo =>
       <button type="button" key={photo.id} aria-haspopup="dialog" aria-label={`View photograph: ${photo.title}`} onClick={() => setActive(photo.id)}>
-        <HospitalityImage src={photo.thumbnail_url || photo.image_url} fallbackSrc={photo.image_url} alt={photo.alt_text || photo.title} width={640} height={480}
+        <HospitalityImage src={photo.thumbnail_url || photo.image_url} fallbackSrc={photo.image_url} alt={editorialPhoto(photo, { thumbnail: true }).alt} width={640} height={480}
           onError={() => setFailed(ids => [...ids, photo.id])} />
         <span><ArrowUpRight size={22} aria-hidden="true" /></span>
       </button>
@@ -113,17 +113,17 @@ export default function PropertyOverview({ property }) {
   const inventorySrc = inventory?.image_url || inventory?.images?.[0]?.image_url || inventory?.images?.[0];
   const inventoryPhoto = typeof inventorySrc === 'string' ? { src: inventorySrc, alt: inventory.name, width: 800, height: 600 } : undefined;
   const localChapters = isHotel ? { rooms: hotelPhoto, restaurant: diningPhoto } : {};
-  const garden = editorialPhoto(photoFor(images, 'garden'));
-  const introPhoto = editorialPhoto(photoFor(images, 'exterior')) || (isHotel ? undefined : garden);
-  const closePhoto = editorialPhoto(photoFor(images, isHotel ? 'exterior' : 'airbnb')) || (isHotel ? diningPhoto : garden);
-  const preview = [...new Map((images.length ? images : isHotel ? localGallery : []).map(photo => [photo.image_url, photo])).values()].slice(0, 4);
+  const garden = editorialPhoto(photoFor(images, 'garden', 8));
+  const introPhoto = editorialPhoto(photoFor(images, 'exterior')) || (!isHotel ? editorialPhoto(photoFor(images, 'airbnb', 3), { thumbnail: true }) : undefined);
+  const closePhoto = editorialPhoto(photoFor(images, isHotel ? 'exterior' : 'airbnb', 19));
+  const preview = [...new Map((images.length ? curatedPhotos(images, property) : isHotel ? localGallery : []).map(photo => [photo.image_url, photo])).values()].slice(0, 4);
 
   return <main className={`hr-page hr-cinematic property-story ${isHotel ? 'story-hotel' : 'hr-resort story-resort'}`}>
     <SEO resort={!isHotel} title={property.name} description={property.introduction} path={propertyPath(property)} />
     <CinematicHero name={`${property.name} · Rumuruti`}
       title={isHotel ? 'A stay in the heart of Laikipia.' : 'Slow days in Rumuruti.'}
       copy={isHotel ? 'Settle into your room, share a meal and make time for the people who brought you here.' : 'Find a private stay, spend time in the garden and meet around the table at Caanan Resort.'}
-      image={isHotel ? hotelPhoto : garden || inventoryPhoto}
+      image={isHotel ? editorialPhoto(photoFor(images, 'rooms', 10)) || hotelPhoto : garden || inventoryPhoto}
       reserve={bookingPath(property)} reserveLabel={isHotel ? 'Reserve your stay' : 'Plan your visit'}
       discover="#explore" discoverLabel={isHotel ? 'Explore the hotel' : 'Discover the resort'} />
     <section id="explore" className={`story-opening${introPhoto ? ' story-with-portrait' : ''}`}>

@@ -817,3 +817,34 @@
   .guest-experience .customer-sidebar nav a { display: flex; align-items: center; min-height: 44px; padding: .45rem .65rem; }
   .guest-experience .customer-identity { padding-top: .65rem; }
 }
+
+.hr-gateway .hr-hospitality-intro { border-bottom: 1px solid var(--hr-line); }
+.hr-gateway .hr-hospitality-intro h2 { font-size: clamp(2.75rem, 6vw, 6rem); }
+.hr-destination-chapter .hr-destination-copy h3 { font-size: clamp(2rem, 3.7vw, 3.6rem); }
+.hr-home-journal-grid, .hr-home-arrival { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 3.5vw, 3.5rem); }
+.hr-home-journal-grid a { display: block; min-width: 0; }
+.hr-home-journal-grid a:nth-child(2) { margin-top: clamp(0rem, 4vw, 4rem); }
+.hr-home-journal-grid img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; background: var(--hr-sand); }
+.hr-home-journal-grid span { display: flex; align-items: center; justify-content: space-between; min-height: 44px; border-bottom: 1px solid var(--hr-line); }
+.hr-home-arrival { align-items: center; border-top: 1px solid var(--hr-line); }
+.hr-home-arrival h3 { font-size: clamp(1.6rem, 3vw, 2.4rem); margin-bottom: .5rem; }
+@media (max-width: 760px) {
+  .hr-home-journal-grid, .hr-home-arrival { grid-template-columns: minmax(0, 1fr); }
+  .hr-home-journal-grid a:nth-child(2) { margin-top: 0; }
+}
+
+.hospitality-picture { display: block; width: 100%; max-width: 100%; height: 100%; }
+.hospitality-picture img { display: block; width: 100%; max-width: 100%; height: 100%; object-fit: cover; }
+.hr-service .quote-heading > p, .hr-service .booking-email-note,
+.reservation-service .quote-heading > p, .reservation-service .booking-email-note { color: #4e493f; }
+.hr-service-photo--atmosphere { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); align-items: center; gap: clamp(1.25rem, 4vw, 4rem); }
+.hr-service-photo--atmosphere figcaption { display: grid; gap: 1rem; justify-items: start; }
+.hr-service-photo--atmosphere img { aspect-ratio: 4 / 3; object-fit: cover; }
+.hr-photography .hr-gallery-item--portrait button { aspect-ratio: 4 / 5; }
+@media (max-width: 760px) {
+  .hr-service-photo--atmosphere { grid-template-columns: minmax(0, 1fr); }
+}
+.hr-route-space { min-height: calc(100svh - 4.75rem); }
+.hr-service > .hr-section { min-height: max(28rem, 60svh); }
+.hr-service-photo-frame { aspect-ratio: 4 / 3; overflow: clip; border-radius: 10px; background: var(--hr-sand); }
+.hr-service-photo-frame img { width: 100%; height: 100%; }

@@ -1,16 +1,20 @@
 import assert from 'node:assert/strict';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { chromium, firefox, webkit } from 'playwright';
 import { canonicalPaths, propertySectionPaths } from '../src/config/site.js';
+import { releasePreviewFile } from './release-preview-file.mjs';
 
 const origin = new URL(process.env.FRONTEND_TEST_URL || 'http://localhost:4173');
 assert.ok(['localhost', '127.0.0.1', '[::1]'].includes(origin.hostname), 'Use the local preview only.');
 const directory = process.env.FRONTEND_SCREENSHOTS || 'release-screenshots';
+const hosting = JSON.parse(await readFile('vercel.json', 'utf8'));
+const csp = hosting.headers.find(rule => rule.source === '/(.*)').headers.find(header =>
+  header.key === 'Content-Security-Policy').value;
 const property = { id: 1, code: 'elparaiso-hotel', name: 'Elparaiso Hotel', has_conference: true };
 const resort = { id: 2, code: 'caanan-resort', name: 'Caanan Resort', has_conference: true };
-const room = { id: 11, facility: 1, name: 'Fixture hotel room', max_occupancy: 2, nightly_rate: '3500', double_occupancy_rate: '4000' };
-const unit = { id: 22, facility: 2, name: 'Fixture private stay', max_guests: 4, nightly_rate: '6000' };
+const room = { id: 11, facility: 1, name: 'Fixture hotel room', image_url: '/images/editorial/hotel-1200.webp', max_occupancy: 2, nightly_rate: '3500', double_occupancy_rate: '4000' };
+const unit = { id: 22, facility: 2, name: 'Fixture private stay', images: ['https://api.elparaisohotelltd.com/api/gallery/files/17/full/'], max_guests: 4, nightly_rate: '6000' };
 const viewports = [[320, 720], [375, 812], [390, 844], [430, 932], [768, 1024], [1024, 768], [1280, 900], [1440, 900], [1920, 1080]];
 const engine = process.env.FRONTEND_BROWSER || 'chromium';
 const engines = { chromium, firefox, webkit };
@@ -18,7 +22,7 @@ assert.ok(Object.hasOwn(engines, engine), 'Choose chromium, firefox or webkit.')
 const axe = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
 const accessibility = {};
 const account = { name: 'Fixture Guest', verified: true, email: 'fixture@example.test', kra_pin: 'fixture' };
-const screenshots = new Map([['/', 'gateway'], ['/elparaiso-hotel', 'hotel'], ['/caanan-resort', 'resort'], ['/elparaiso-hotel/rooms', 'hotel-rooms'], ['/caanan-resort/private-stays', 'resort-stays'], ['/elparaiso-hotel/gallery', 'gallery'], ['/caanan-resort/reservations', 'reserve']]);
+const screenshots = new Map([['/', 'gateway'], ['/elparaiso-hotel', 'hotel'], ['/caanan-resort', 'resort'], ['/elparaiso-hotel/rooms', 'hotel-rooms'], ['/caanan-resort/private-stays', 'resort-stays'], ['/elparaiso-hotel/gallery', 'gallery'], ['/caanan-resort/reservations', 'reserve'], ['/elparaiso-hotel/restaurant', 'restaurant'], ['/elparaiso-hotel/conference', 'conference'], ['/elparaiso-hotel/reservations', 'booking-introduction']]);
 
 await mkdir(directory, { recursive: true });
 const browser = await engines[engine].launch(engine === 'chromium' ? { chromiumSandbox: !process.env.FRONTEND_CHROMIUM_EXECUTABLE, executablePath: process.env.FRONTEND_CHROMIUM_EXECUTABLE } : {});
@@ -35,13 +39,18 @@ try {
   await context.route('**/*', async route => {
     const request = route.request();
     const url = new URL(request.url());
-    if (url.origin === origin.origin && !url.pathname.startsWith('/api/')) return route.continue();
+    if (url.origin === origin.origin && !url.pathname.startsWith('/api/')) {
+      if (process.env.FRONTEND_TEST_URL) return route.continue();
+      const { file, status, headers } = await releasePreviewFile(url.pathname);
+      return route.fulfill({ path: file, status, headers: { ...headers, 'Content-Security-Policy': csp } });
+    }
     if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: {
       ...cors, 'Access-Control-Allow-Headers': 'content-type, x-csrftoken',
       'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
     } });
     if (request.method() === 'POST' && url.pathname === '/api/customers/guest-reservations/') {
       assert.equal(url.searchParams.get('facility'), property.code);
+      assert.equal(request.headers()['x-csrftoken'], 'fixture-only');
       const data = request.postDataJSON();
       assert.equal(data.facility, String(property.id));
       assert.equal(data.room_type, String(room.id));
@@ -59,13 +68,27 @@ try {
     if (url.pathname === '/api/gallery/files/1/full/' || url.pathname === '/api/gallery/files/1/thumbnail/') {
       return route.fulfill({ path: 'dist/images/editorial/hotel-640.webp', contentType: 'image/webp' });
     }
+    if (/^\/api\/gallery\/files\/(8|17)\/(full|thumbnail)\/$/.test(url.pathname) && process.env.FRONTEND_GALLERY_FIXTURES) {
+      const [, id, variant] = url.pathname.match(/(8|17)\/(full|thumbnail)/);
+      return route.fulfill({ path: `${process.env.FRONTEND_GALLERY_FIXTURES}/${id}-${variant}`, contentType: 'image/webp' });
+    }
     let json = {};
     if (url.pathname === '/api/customers/auth/csrf/') {
       json = { csrfToken: 'fixture-only' };
     } else if (url.pathname === '/api/customers/booking-options/') {
       json = { facilities: [property, resort], rooms: [room], units: [unit], packages: [], event_types: [], events: [] };
     } else if (url.pathname === '/api/gallery/images/') {
-      json = { count: 1, results: [{ id: 1, facility: 1, title: 'Fixture room photo', category: 'rooms', image_url: `https://api.elparaisohotelltd.com/api/gallery/files/1/full/`, thumbnail_url: '/api/gallery/files/1/thumbnail/', alt_text: 'Hotel bed' }] };
+      if (url.searchParams.get('facility') === '2') {
+        const records = process.env.FRONTEND_GALLERY_FIXTURES ? [
+          { id: 8, facility: 2, title: 'Gazebo', category: 'garden', image_url: '/api/gallery/files/8/full/', thumbnail_url: '/api/gallery/files/8/thumbnail/' },
+          { id: 17, facility: 2, title: 'Eagle', category: 'airbnb', image_url: '/api/gallery/files/17/full/', thumbnail_url: '/api/gallery/files/17/thumbnail/' },
+        ] : [];
+        const category = url.searchParams.get('category');
+        const results = records.filter(image => !category || image.category === category);
+        json = { count: results.length, results };
+      } else {
+        json = { count: 1, results: [{ id: 1, facility: 1, title: 'Fixture room photo', category: 'rooms', image_url: 'https://api.elparaisohotelltd.com/api/gallery/files/1/full/', thumbnail_url: '/api/gallery/files/1/thumbnail/', alt_text: 'Hotel bed' }] };
+      }
     } else if (url.pathname === '/api/rooms/availability/') {
       json = { room_types: [{ id: 11, available_rooms: 1 }] };
     } else if (url.pathname === '/api/shortstays/availability/') {
@@ -107,7 +130,11 @@ try {
       await page.goto(new URL(path, origin).href);
       await page.locator('main h1').first().waitFor();
       await page.evaluate(() => document.fonts.ready);
-      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${path} overflows at ${width}px`);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1
+        ? [...document.querySelectorAll('main *')].filter(element => element.getBoundingClientRect().right > innerWidth + 1)
+          .slice(0, 6).map(element => `${element.tagName}.${element.className}`)
+        : null);
+      assert.equal(overflow, null, `${path} overflows at ${width}px (${overflow?.join(', ')})`);
       if (screenshots.has(path)) {
         await capture(screenshots.get(path), width);
         if (width === 390 || width === 1440) await audit(`${path} @ ${width}`);
@@ -169,6 +196,11 @@ try {
   await page.goto(new URL('/elparaiso-hotel/rooms', origin).href);
   await page.getByRole('heading', { name: 'Fixture hotel room' }).waitFor();
   assert.equal(await page.getByText('Fixture private stay').count(), 0);
+  await page.getByRole('link', { name: 'View room details' }).first().click();
+  await page.waitForURL('**/elparaiso-hotel/rooms/fixture-hotel-room-11*');
+  await page.getByRole('heading', { name: room.name, exact: true }).waitFor();
+  await capture('room-detail', 390);
+  assert.ok(await page.locator('.stay-card-photo img').first().evaluate(async img => { await img.decode(); return img.naturalWidth > 0; }));
   await page.goto(new URL('/elparaiso-hotel/gallery', origin).href);
   const photo = page.getByRole('button', { name: 'View photograph: Fixture room photo' });
   assert.ok(await photo.locator('img').evaluate(async image => { await image.decode(); return image.naturalWidth > 0; }));
@@ -183,7 +215,8 @@ try {
   assert.ok(await photo.evaluate(button => button === document.activeElement));
   await page.goto(new URL('/caanan-resort/reservations', origin).href);
   await page.getByRole('heading', { name: 'Request your stay' }).waitFor();
-  assert.equal(await page.getByRole('combobox', { name: 'Stay type' }).locator('option').allTextContents().then(options => options.join(',')), 'Private stays');
+  await page.locator('.concierge-stay-type').filter({ hasText: 'Private stays' }).waitFor();
+  assert.equal(await page.getByRole('combobox', { name: 'Stay type' }).count(), 0);
   await page.getByRole('button', { name: 'Find private stays' }).click();
   await page.getByRole('button', { name: 'Select room' }).click();
   await page.getByRole('button', { name: /Continue/ }).click();
@@ -204,12 +237,27 @@ try {
   await departure.fill(validDeparture);
   await page.getByRole('button', { name: /Search availability/ }).click();
   await page.getByRole('button', { name: 'Select room' }).click();
+  await page.locator('.concierge-summary-total').filter({ hasText: 'KES 4,000' }).waitFor();
+  const captureBooking = async name => {
+    for (const [width, height] of [[390, 844], [1440, 900]]) {
+      await page.setViewportSize({ width, height });
+      await page.evaluate(() => {
+        document.activeElement?.blur();
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      });
+      await capture(name, width);
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+  };
+  await captureBooking('booking-availability');
   await page.getByRole('button', { name: /Continue/ }).click();
+  await captureBooking('booking-guest');
   await page.getByLabel('First name').fill('Fixture');
   await page.getByLabel('Surname').fill('Guest');
   await page.getByLabel('Email').fill('fixture@example.test');
   await page.getByLabel('Phone').fill('+254712345678');
   await page.getByRole('button', { name: /Review request/ }).click();
+  await captureBooking('booking-review');
   const send = page.getByRole('button', { name: 'Send Booking Request' });
   for (let index = 0; index < 2; index++) {
     await send.click();
@@ -223,6 +271,7 @@ try {
   await send.click();
   await page.getByText('Request reference: fixture-stay-request').waitFor();
   assert.equal(bookingAttempts.length, 3);
+  await captureBooking('booking-received');
   assert.notEqual(bookingAttempts[1].submission_key, bookingAttempts[2].submission_key);
   await page.goto(new URL('/account/invoices/2', origin).href);
   await page.waitForURL('**/account/login?next=*');

@@ -9,7 +9,7 @@ import { useProperty } from './propertyContext';
 const globalLinks = [['Stay', '/#reserve'], ['Dining', '/restaurant'], ['Conferences', '/conferences'], ['Experiences', '/experiences']];
 
 export function EditorialImage({ image, priority = false, sizes = '100vw', className, onError }) {
-  return <HospitalityImage className={className} src={image.src} fallbackSrc={image.fallbackSrc} srcSet={image.srcSet} sizes={sizes}
+  return <HospitalityImage className={className} src={image.src} fallbackSrc={image.fallbackSrc} srcSet={image.srcSet} mobileSrcSet={image.mobileSrcSet} sizes={sizes}
     width={image.width} height={image.height} alt={image.alt} position={image.position} priority={priority} onError={onError} />;
 }
 

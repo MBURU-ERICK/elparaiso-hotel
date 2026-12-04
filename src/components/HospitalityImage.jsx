@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import { resolveImageUrl } from '../config/imageUrl';
 
-function ImageRequest({ src, fallbackSrc, srcSet, sizes, alt, width, height, priority, position, className, fallback, onError }) {
+function ImageRequest({ src, fallbackSrc, srcSet, mobileSrcSet, sizes, alt, width, height, priority, position, className, fallback, onError }) {
   const [status, setStatus] = useState('loading');
   const [retry, setRetry] = useState(false);
   if (status === 'failed') return fallback ?? <span className="hr-room-no-photo" role="status">Photograph unavailable</span>;
 
-  return <img
+  const hasPicture = Boolean(mobileSrcSet && !retry);
+  const image = <img
     key={retry ? 'fallback' : 'requested'}
-    className={className}
+    className={hasPicture ? undefined : className}
     src={retry ? fallbackSrc : src}
     srcSet={retry ? undefined : srcSet}
     sizes={!retry && srcSet ? sizes : undefined}
@@ -31,6 +32,10 @@ function ImageRequest({ src, fallbackSrc, srcSet, sizes, alt, width, height, pri
       onError?.(event);
     }}
   />;
+  return hasPicture ? <picture className={`hospitality-picture${className ? ` ${className}` : ''}`}>
+    <source media="(max-width: 560px)" srcSet={mobileSrcSet} sizes={sizes} />
+    {image}
+  </picture> : image;
 }
 
 export default function HospitalityImage({ src, fallbackSrc, srcSet, alt = '', width = 800, height = 600, ...props }) {

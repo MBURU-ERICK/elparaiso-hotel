@@ -7,7 +7,8 @@ import { useGallery } from '../hooks/useGallery';
 import { useHomeResource } from '../hooks/useHomeResource';
 import ServiceEnquiry from './ServiceEnquiry';
 import GuestBooking from '../pages/GuestBooking';
-import { Action, Hero } from './Frame';
+import { editorialPhoto } from './cinematicScenes';
+import { Action, EditorialImage, Hero } from './Frame';
 import { bookingPath, diningPhoto, hotel, propertyPath } from './properties';
 import useHotelCatalogue from './useHotelCatalogue';
 
@@ -30,36 +31,43 @@ function Menu({ items }) {
   </section>);
 }
 
-function ServicePhotograph({ facility, category, property }) {
-  const { images } = useGallery({ facility, category });
-  const image = images[0];
-  if (!image) return null;
-  return <figure className="hr-service-photo">
-    <HospitalityImage src={image.image_url} fallbackSrc={image.thumbnail_url} alt={image.alt_text || image.title} width={1200} height={800} />
-    <Action to={propertyPath(property, 'gallery')} variant="outline">View property gallery</Action>
-  </figure>;
-}
+const invitations = {
+  conference: 'Bring colleagues together in Rumuruti. Tell us about your group, preferred dates and plans for dining.',
+  restaurant: 'Make time for a meal together. Explore the menu or speak with our team about dining for your group.',
+  'bar-lounge': 'Settle in for a drink and a little more conversation at Elparaiso Hotel.',
+  garden: 'Step outside and take your time. Speak with our team about spending the day in the garden at Caanan.',
+  'kids-zone': 'Give the children time to play while you make a family day of your visit to Caanan.',
+};
 
 export default function PropertyServices({ property, section, canonicalPath }) {
   const { rooms, data, facility, error, retry } = useHotelCatalogue(property);
   const load = useCallback(() => customerRequest(`/api/properties/${property.slug}/services/`), [property.slug]);
   const content = useHomeResource(`property-services:${property.slug}`, load);
-  const packagePhotoGallery = useGallery({
-    facility: property.galleryFacilityId, category: 'conference', enabled: section === 'conference',
-  });
   const packages = facility ? (data?.packages || []).filter(item => String(item.facility) === String(facility.id)) : [];
   const [label, features] = services[section];
   const title = property === hotel && section === 'conference' ? 'Conference Hall' : label;
   const path = propertyPath(property, section);
   const photoCategory = section === 'restaurant/menu' ? null : features[0];
+  const gallery = useGallery({ facility: property.galleryFacilityId, category: photoCategory, enabled: Boolean(photoCategory) });
+  const lounge = useGallery({ facility: property.galleryFacilityId, category: 'lounge', enabled: section === 'bar-lounge' });
+  const leadPhoto = editorialPhoto(gallery.images[0] || lounge.images[0]);
+  const hotelDining = section === 'restaurant' && property === hotel;
+  const heroPhoto = hotelDining ? diningPhoto : leadPhoto;
   return <main className={`hr-page${section === 'bar-lounge' ? ' hr-bar' : ''}${property !== hotel ? ' hr-resort' : ''} hr-service`}>
-    <SEO resort={property !== hotel} title={canonicalPath === "/conferences" ? "Conferences and Group Stays in Rumuruti" : `${title} at ${property.name}`} description={`Explore ${title.toLowerCase()} at ${property.name}.`} path={canonicalPath || path} />
-    <Hero title={title} kicker={property.name} image={section === 'restaurant' && property === hotel ? diningPhoto : undefined} compact>
-      <Action to={propertyPath(property, 'contact')} variant="light">Enquire</Action>
+    <SEO resort={property !== hotel} title={canonicalPath === "/conferences" ? "Conferences and Group Stays in Rumuruti" : `${title} at ${property.name}`} description={invitations[section] || `Explore ${title.toLowerCase()} at ${property.name}.`} image={hotelDining ? diningPhoto.src : undefined} imageAlt={hotelDining ? diningPhoto.alt : undefined} path={canonicalPath || path} />
+    <Hero title={title} kicker={property.name} image={heroPhoto} copy={invitations[section]} compact>
+      <Action to={section === 'conference' ? `${bookingPath(property)}&service=conference` : `${propertyPath(property, 'contact')}`} variant="light">
+        {section === 'conference' ? 'Request a conference' : 'Enquire'}
+      </Action>
       {section === 'restaurant' && <Action to={propertyPath(property, 'restaurant/menu')} variant="outline-light">View food menu</Action>}
     </Hero>
     {section === 'facilities' ? <HotelAmenitiesView rooms={rooms} loading={!data && !error} error={error} retry={retry} /> : <section className="hr-wrap hr-section">
-      {photoCategory && <ServicePhotograph key={`${property.slug}:${photoCategory}`} facility={property.galleryFacilityId} category={photoCategory} property={property} />}
+      {hotelDining && (leadPhoto || gallery.loading) && <figure className="hr-service-photo hr-service-photo--atmosphere">
+        <div className="hr-service-photo-frame">
+          {leadPhoto ? <EditorialImage image={leadPhoto} sizes="(max-width: 760px) 92vw, 56vw" /> : <span className="hr-visually-hidden" role="status">Loading restaurant photograph</span>}
+        </div>
+        <figcaption><h2>At the Elparaiso table</h2><Action to={propertyPath(property, 'gallery')} variant="outline">View property gallery</Action></figcaption>
+      </figure>}
       {content.error && <p role="status">Service details could not be refreshed. <button type="button" onClick={content.retry}>Try again</button></p>}
       {features.map(feature => {
         const details = content.data?.content?.[feature];
@@ -72,7 +80,7 @@ export default function PropertyServices({ property, section, canonicalPath }) {
       })}
       {section === 'conference' && <><h2>Plan a conference</h2>
         {packages.length > 0 && <div className="hr-room-list hr-conference-packages">{packages.map(item => {
-          const photo = packagePhotoGallery.images.find(image => image.id === item.hall_image);
+          const photo = gallery.images.find(image => image.id === item.hall_image);
           const price = Number(item.price_per_guest);
           return <article className="hr-featured-room" key={item.id}>
             {photo && <HospitalityImage src={photo.thumbnail_url || photo.image_url} fallbackSrc={photo.image_url} alt={photo.alt_text || photo.title} />}

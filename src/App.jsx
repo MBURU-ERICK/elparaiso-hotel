@@ -72,6 +72,7 @@ export default function App() {
   const property = currentProperty(pathname, search);
   const staff = pathname.startsWith("/staff");
   const hotelHelp = !staff && property?.live !== false && pathname !== "/";
+  const reserveRouteSpace = /^(?:\/booking(?:\/|$)|\/(?:elparaiso-hotel|caanan-resort)\/(?:reservations(?:\/|$)|(?:rooms|stay|private-stays)\/[^/]+))/.test(pathname);
   const privatePage = /^\/(account|staff|booking|review)(\/|$)/.test(pathname);
   return (
     <PropertyContext value={property || null}>
@@ -83,7 +84,7 @@ export default function App() {
       
       {!pathname.startsWith("/staff") && <Header />}
       
-      <div id="page-content" tabIndex={-1}>
+      <div id="page-content" className={reserveRouteSpace ? "hr-route-space" : undefined} tabIndex={-1}>
 
       <PageLoadBoundary key={pathname}><Suspense fallback={<p className="portal-state" role="status">Loading…</p>}>
       <Routes>

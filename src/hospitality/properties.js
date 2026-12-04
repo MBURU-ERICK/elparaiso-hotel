@@ -3,10 +3,13 @@ import { site } from '../config/site.js';
 import { hotelContacts } from '../data/contacts.js';
 
 const editorial = '/images/editorial';
+const portrait = subject => [480, 640, 800].map(width => `${editorial}/${subject}-portrait-${width}.webp ${width}w`).join(', ');
 
 export const hotelPhoto = {
   src: `${editorial}/hotel-1200.webp`,
   srcSet: `${editorial}/hotel-640.webp 640w, ${editorial}/hotel-1200.webp 1200w, ${editorial}/hotel-1800.webp 1800w`,
+  mobileSrcSet: portrait('hotel'),
+  fallbackSrc: '/images/hotel-room.jpg',
   width: 1800,
   height: 1200,
   alt: 'A made-up guest bed at Elparaiso Hotel',
@@ -15,6 +18,8 @@ export const hotelPhoto = {
 export const diningPhoto = {
   src: `${editorial}/dining-1200.webp`,
   srcSet: `${editorial}/dining-640.webp 640w, ${editorial}/dining-1200.webp 1200w`,
+  mobileSrcSet: portrait('dining'),
+  fallbackSrc: '/images/restaurant-dining.jpg',
   width: 1200,
   height: 800,
   alt: 'A table set for a meal at Elparaiso Hotel',
@@ -30,7 +35,7 @@ export const properties = [
     shortName: 'Elparaiso',
     kind: 'Hotel',
     location: 'Rumuruti, Laikipia',
-    introduction: 'Hotel rooms, a conference hall, a restaurant, and a bar and lounge in Rumuruti.',
+    introduction: 'Settle in after a day on the road or at work. Stay for dinner, meet in the conference hall or catch up in the bar and lounge.',
     image: hotelPhoto,
     logo: '/images/editorial/logo-320.webp',
     accent: '#253d32',
@@ -56,7 +61,7 @@ export const properties = [
     facilityCode: 'caanan-resort',
     galleryFacilityId: 2,
     bookingLabel: 'Book a Private Stay',
-    introduction: 'Explore private stays, the garden and kids zone, the restaurant and conference facilities.',
+    introduction: 'Take your time in the garden, bring the children out to play, or make a night of it in a private stay. The resort also welcomes diners and conference groups.',
     features: ['private_stays', 'conference', 'restaurant', 'garden', 'kids_zone'],
     sections: [['Airbnb & Private Stays', 'private-stays'], ['Garden', 'garden'], ['Kids Zone', 'kids-zone'], ['Conference', 'conference'], ['Restaurant', 'restaurant'], ['Gallery', 'gallery'], ['Contact', 'contact'], ['Reservations', 'reservations']],
     live: false,
