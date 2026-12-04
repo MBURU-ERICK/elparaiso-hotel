@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { ArrowDown, ArrowRight, ArrowUpRight, ChevronDown, UserRound, X } from 'lucide-react';
+import HospitalityImage from '../components/HospitalityImage';
 import Directions from './Directions';
 import { bookingPath, hotel, properties, propertyPath, resort } from './properties';
 import { useProperty } from './propertyContext';
 
-const globalLinks = [['Properties', '/#properties'], ['Stay', '/#reserve'], ['Dining', '/restaurant'], ['Conferences', '/conferences'], ['Experiences', '/experiences']];
+const globalLinks = [['Stay', '/#reserve'], ['Dining', '/restaurant'], ['Conferences', '/conferences'], ['Experiences', '/experiences']];
 
 export function EditorialImage({ image, priority = false, sizes = '100vw', className, onError }) {
-  return <img className={className} style={image.position ? { objectPosition: image.position } : undefined} onError={onError} src={image.src} srcSet={image.srcSet} sizes={image.srcSet ? sizes : undefined}
-    width={image.width} height={image.height} alt={image.alt} loading={priority ? 'eager' : 'lazy'}
-    fetchPriority={priority ? 'high' : undefined} decoding={priority ? undefined : 'async'} />;
+  return <HospitalityImage className={className} src={image.src} fallbackSrc={image.fallbackSrc} srcSet={image.srcSet} sizes={sizes}
+    width={image.width} height={image.height} alt={image.alt} position={image.position} priority={priority} onError={onError} />;
 }
 
 export function Action({ to, children, variant = 'primary' }) {
@@ -26,7 +26,6 @@ function Logo({ property }) {
 export function Header() {
   const { pathname, search, hash } = useLocation();
   const property = useProperty();
-  const [solid, setSolid] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const drawer = useRef(null);
   const selector = useRef(null);
@@ -36,13 +35,6 @@ export function Header() {
   const links = property
     ? [['Overview', propertyPath(property)], ...property.sections.filter(([, section]) => section !== 'reservations').map(([label, section]) => [label, propertyPath(property, section)])]
     : globalLinks;
-  const cinematic = pathname === '/' || pathname === '/properties' || (property && propertyPath(property) === pathname);
-  useEffect(() => {
-    const update = () => setSolid(window.scrollY > 32);
-    update();
-    window.addEventListener('scroll', update, { passive: true });
-    return () => window.removeEventListener('scroll', update);
-  }, []);
   useEffect(() => {
     if (drawer.current?.open) drawer.current.close();
     selector.current?.removeAttribute('open');
@@ -70,7 +62,7 @@ export function Header() {
       ? <Link key={to} to={to}>{label}</Link>
       : <NavLink key={to} end to={to}>{label}</NavLink>);
   }
-  return <header className={`hr-header${property === resort ? ' hr-header--resort' : ''}${cinematic ? ' hr-header--overlay hr-header--cinematic' : ''}${solid ? ' is-solid' : ''}`}>
+  return <header className={`hr-header${property === resort ? ' hr-header--resort' : ''}`}>
     <div className="hr-header-inner">
       <Logo property={property} />
       <nav className="hr-desktop-links" aria-label={property ? `${property.name} navigation` : 'Main navigation'}>{navLinks()}</nav>
@@ -117,19 +109,20 @@ export function Footer() {
   const { search } = useLocation();
   const property = useProperty();
   const destination = property || hotel;
-  const office = destination.contacts.phone;
+  const locations = property ? [destination] : properties;
   return <footer className="hr-footer">
     <div className="hr-wrap">
       <div className="hr-footer-top">
         <div><Logo property={property} /><p>{property?.name || "Elparaiso Hotel & Caanan Resort"}</p></div>
         <nav aria-label="Properties"><h2>Properties</h2>{properties.map(item => <Link key={item.slug} to={propertyPath(item)} aria-current={property === item ? 'page' : undefined}>{item.name}</Link>)}<Link to="/">Hospitality home</Link></nav>
         <nav aria-label="Plan a visit"><h2>Plan a visit</h2><Link to={property ? bookingPath(property, search) : "/#reserve"}>{property?.bookingLabel || "Reserve"}</Link>{property === resort && <Link to={propertyPath(resort, "gallery")}>Resort gallery</Link>}{property !== resort && <><Link to={property ? propertyPath(property, "experiences") : "/experiences"}>Experiences</Link><Link to={property ? propertyPath(property, "gallery") : "/gallery"}>Elparaiso gallery</Link></>}</nav>
-        <div><h2>Visit {destination.shortName}</h2><address>{destination.address}</address>
-          <Directions property={destination} />
-          {office && <a href={`tel:${office.international}`}>{office.display}</a>}
-          {destination.contacts.email && <a href={`mailto:${destination.contacts.email}`}>{destination.contacts.email}</a>}
-          {destination.contacts.enquiry && <Link to={destination.contacts.enquiry}>Enquire at Caanan</Link>}
-        </div>
+        <div className="hr-footer-locations">{locations.map(item => <section key={item.slug}>
+          <h2>Visit {item.shortName}</h2><address>{item.address}</address>
+          <Directions property={item} />
+          {item.contacts.phone && <a href={`tel:${item.contacts.phone.international}`}>{item.contacts.phone.display}</a>}
+          {item.contacts.email && <a href={`mailto:${item.contacts.email}`}>{item.contacts.email}</a>}
+          {item.contacts.enquiry && <Link to={item.contacts.enquiry}>Enquire at Caanan</Link>}
+        </section>)}</div>
       </div>
       <div className="hr-footer-bottom"><p>© {new Date().getFullYear()} {property?.name || "Elparaiso Hospitality"}</p><Link to="/account">Guest account</Link><Link to={property ? propertyPath(property, "contact") : "/contact"}>Contact <ArrowRight size={14} aria-hidden="true" /></Link></div>
     </div>

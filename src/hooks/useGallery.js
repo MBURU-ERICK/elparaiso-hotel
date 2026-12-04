@@ -12,7 +12,7 @@ export function useGallery({ category = '', featured = false, facility = '', pag
       .then(data => { if (!controller.signal.aborted) setState({ images: data.results
         .filter(image => !facility || String(image.facility) === String(facility))
         .map(image => ({ ...image, image_url: apiMediaUrl(image.image_url), thumbnail_url: apiMediaUrl(image.thumbnail_url) }))
-        .filter(image => image.image_url), count: data.count, hasNext: Boolean(data.next), hasPrevious: Boolean(data.previous), loading: false, error: '', key: queryKey }); })
+        .filter(image => image.image_url || image.thumbnail_url), count: data.count, hasNext: Boolean(data.next), hasPrevious: Boolean(data.previous), loading: false, error: '', key: queryKey }); })
       .catch(error => { if (!controller.signal.aborted) setState({ images: [], count: 0, loading: false, error: error.message, key: queryKey }); });
     return () => controller.abort();
   }, [category, featured, facility, page, revision, queryKey, enabled]);

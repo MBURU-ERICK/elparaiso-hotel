@@ -1,6 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ExternalLink, Pause, Play, X, ZoomIn, ZoomOut } from 'lucide-react';
 import '../styles/gallery-journal.css';
+import HospitalityImage from './HospitalityImage';
+import { resolveImageUrl } from '../config/imageUrl';
 
 export default function GalleryLightbox({ images, initialIndex = 0, onClose, propertyName = "Elparaiso Hotel" }) {
   const dialog = useRef(null);
@@ -17,7 +19,9 @@ export default function GalleryLightbox({ images, initialIndex = 0, onClose, pro
     const element = dialog.current;
     const opener = document.activeElement;
     element.showModal();
-    return () => { element.close(); if (opener?.isConnected) opener.focus(); };
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { element.close(); document.body.style.overflow = overflow; if (opener?.isConnected) opener.focus(); };
   }, []);
   useEffect(() => {
     stage.current?.scrollTo({ top: 0, left: 0 });
@@ -41,7 +45,7 @@ export default function GalleryLightbox({ images, initialIndex = 0, onClose, pro
       <header className="gallery-viewer-toolbar"><span className="gallery-viewer-brand">{propertyName} <span>/ THE PHOTO JOURNAL</span></span><div>
         {images.length > 1 && <button type="button" aria-label={playing ? 'Pause slideshow' : 'Play slideshow'} aria-pressed={playing} onClick={() => { setZoomed(false); setPlaying(old => !old); }}>{playing ? <Pause size={20} /> : <Play size={20} />}</button>}
         <button type="button" aria-label={zoomed ? 'Fit photograph to screen' : 'Zoom photograph'} aria-pressed={zoomed} onClick={() => { setZoomed(old => !old); setPlaying(false); }}>{zoomed ? <ZoomOut size={20} /> : <ZoomIn size={20} />}</button>
-        <a href={image.image_url} target="_blank" rel="noopener noreferrer" aria-label="Open original photograph in a new tab"><ExternalLink size={19} /></a>
+        {resolveImageUrl(image.image_url) && <a href={resolveImageUrl(image.image_url)} target="_blank" rel="noopener noreferrer" aria-label="Open original photograph in a new tab"><ExternalLink size={19} /></a>}
         <button type="button" className="gallery-viewer-close" aria-label="Close photograph viewer" onClick={onClose} autoFocus><X size={24} /></button>
       </div></header>
       <div className="gallery-viewer-main">
@@ -57,11 +61,11 @@ export default function GalleryLightbox({ images, initialIndex = 0, onClose, pro
         {images.length > 1 && <button className="gallery-viewer-next" type="button" aria-label="Next photograph" onClick={() => select(index + 1)}><ArrowRight size={23} /></button>}
       </div>
       <div className="gallery-viewer-caption"><div><span>{image.category}</span><h2 id={titleId}>{image.title}</h2>{image.description && <p>{image.description}</p>}</div><span role="status" aria-live={playing ? 'off' : 'polite'}>{index + 1} / {images.length}</span></div>
-      {images.length > 1 && <nav ref={thumbnails} className="gallery-viewer-thumbnails" aria-label="Choose a photograph">{images.map((photo, n) => <button key={photo.id} type="button" aria-label={`View ${photo.title}`} aria-current={index === n ? 'true' : undefined} onClick={() => select(n)}><img src={photo.thumbnail_url || photo.image_url} alt="" loading="lazy" /></button>)}</nav>}
+      {images.length > 1 && <nav ref={thumbnails} className="gallery-viewer-thumbnails" aria-label="Choose a photograph">{images.map((photo, n) => <button key={photo.id} type="button" aria-label={`View ${photo.title}`} aria-current={index === n ? 'true' : undefined} onClick={() => select(n)}><HospitalityImage src={photo.thumbnail_url || photo.image_url} fallbackSrc={photo.image_url} alt="" fallback={<span aria-hidden="true" />} /></button>)}</nav>}
     </div>
   </dialog>;
 }
 function ViewerImage({ image }) {
-  const [failed, setFailed] = useState(false);
-  return failed ? <p role="status">This photograph could not be loaded. Try another photo or open the original.</p> : <img src={image.image_url} alt={image.alt_text || image.title} onError={() => setFailed(true)} decoding="async" />;
+  return <HospitalityImage src={image.image_url} alt={image.alt_text || image.title} priority
+    fallback={<p role="status">The full-size photograph is unavailable.</p>} />;
 }

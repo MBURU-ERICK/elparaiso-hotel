@@ -16,9 +16,9 @@ function subscribeToDateChange(notify) {
 
 const noStaticDate = () => '';
 
-export default function BookingWidget({ property = hotel }) {
+export default function BookingWidget({ property }) {
   const navigate = useNavigate();
-  const [destination, setDestination] = useState(property.slug);
+  const [destination, setDestination] = useState((property || hotel).slug);
   const [arrival, setArrival] = useState('');
   const [departure, setDeparture] = useState('');
   const [adults, setAdults] = useState('2');
@@ -52,9 +52,9 @@ export default function BookingWidget({ property = hotel }) {
   }
   return <section className="hr-booking-band" id="reserve">
     <div className="hr-wrap">
-      <div className="hr-section-heading"><h2>Plan your stay</h2><p>Choose a property and your travel dates to get started.</p></div>
+      <div className="hr-section-heading"><h2>Plan your stay</h2><p>{property ? `Arrange a visit to ${property.name}.` : "Choose a property and your travel dates to get started."}</p></div>
       <form className="hr-booking-widget" onSubmit={submit} aria-busy={checking}>
-        <label>Property<select disabled={checking} name="property" value={destination} onChange={event => { setDestination(event.target.value); setError(''); }}>{properties.map(item => <option key={item.slug} value={item.slug}>{item.name}</option>)}</select></label>
+        {property ? <input type="hidden" name="property" value={property.slug} /> : <label>Property<select disabled={checking} name="property" value={destination} onChange={event => { setDestination(event.target.value); setError(''); }}>{properties.map(item => <option key={item.slug} value={item.slug}>{item.name}</option>)}</select></label>}
         <label>Arrival<input disabled={checking} required type="date" name="check_in" min={today || undefined} value={arrival} onChange={event => {
           const value = event.target.value;
           setArrival(value);

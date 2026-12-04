@@ -7,11 +7,11 @@ import { canonicalPaths, propertySectionPaths } from '../src/config/site.js';
 const origin = new URL(process.env.FRONTEND_TEST_URL || 'http://localhost:4173');
 assert.ok(['localhost', '127.0.0.1', '[::1]'].includes(origin.hostname), 'Use the local preview only.');
 const directory = process.env.FRONTEND_SCREENSHOTS || 'release-screenshots';
-const property = { id: 101, code: 'elparaiso-hotel', name: 'Elparaiso Hotel', has_conference: true };
-const resort = { id: 202, code: 'caanan-resort', name: 'Caanan Resort', has_conference: true };
-const room = { id: 11, facility: 101, name: 'Fixture hotel room', max_occupancy: 2, nightly_rate: '3500', double_occupancy_rate: '4000' };
-const unit = { id: 22, facility: 202, name: 'Fixture private stay', max_guests: 4, nightly_rate: '6000' };
-const viewports = [[320, 720], [390, 844], [430, 932], [768, 1024], [1024, 768], [1440, 900], [1920, 1080]];
+const property = { id: 1, code: 'elparaiso-hotel', name: 'Elparaiso Hotel', has_conference: true };
+const resort = { id: 2, code: 'caanan-resort', name: 'Caanan Resort', has_conference: true };
+const room = { id: 11, facility: 1, name: 'Fixture hotel room', max_occupancy: 2, nightly_rate: '3500', double_occupancy_rate: '4000' };
+const unit = { id: 22, facility: 2, name: 'Fixture private stay', max_guests: 4, nightly_rate: '6000' };
+const viewports = [[320, 720], [375, 812], [390, 844], [430, 932], [768, 1024], [1024, 768], [1280, 900], [1440, 900], [1920, 1080]];
 const engine = process.env.FRONTEND_BROWSER || 'chromium';
 const engines = { chromium, firefox, webkit };
 assert.ok(Object.hasOwn(engines, engine), 'Choose chromium, firefox or webkit.');
@@ -21,7 +21,7 @@ const account = { name: 'Fixture Guest', verified: true, email: 'fixture@example
 const screenshots = new Map([['/', 'gateway'], ['/elparaiso-hotel', 'hotel'], ['/caanan-resort', 'resort'], ['/elparaiso-hotel/rooms', 'hotel-rooms'], ['/caanan-resort/private-stays', 'resort-stays'], ['/elparaiso-hotel/gallery', 'gallery'], ['/caanan-resort/reservations', 'reserve']]);
 
 await mkdir(directory, { recursive: true });
-const browser = await engines[engine].launch(engine === 'chromium' ? { chromiumSandbox: true } : {});
+const browser = await engines[engine].launch(engine === 'chromium' ? { chromiumSandbox: !process.env.FRONTEND_CHROMIUM_EXECUTABLE, executablePath: process.env.FRONTEND_CHROMIUM_EXECUTABLE } : {});
 try {
   const context = await browser.newContext({ reducedMotion: 'reduce' });
   let privateAvailabilityChecks = 0;
@@ -49,8 +49,14 @@ try {
       if (bookingAttempts.length < 3) return route.abort('connectionreset');
       return route.fulfill({ status: 201, headers: cors, json: { reference: 'fixture-stay-request' } });
     }
+    if (request.method() === 'POST' && url.pathname.startsWith('/api/customers/auth/')) {
+      assert.equal(request.headers()['x-csrftoken'], 'fixture-only');
+      if (url.pathname.endsWith('/login/')) signedIn = true;
+      if (url.pathname.endsWith('/logout/')) signedIn = false;
+      return route.fulfill({ headers: cors, json: { detail: 'Fixture account response' } });
+    }
     if (request.method() !== 'GET') return route.fulfill({ status: 204, headers: cors });
-    if (url.pathname === '/api/gallery/files/1/full/') {
+    if (url.pathname === '/api/gallery/files/1/full/' || url.pathname === '/api/gallery/files/1/thumbnail/') {
       return route.fulfill({ path: 'dist/images/editorial/hotel-640.webp', contentType: 'image/webp' });
     }
     let json = {};
@@ -59,7 +65,7 @@ try {
     } else if (url.pathname === '/api/customers/booking-options/') {
       json = { facilities: [property, resort], rooms: [room], units: [unit], packages: [], event_types: [], events: [] };
     } else if (url.pathname === '/api/gallery/images/') {
-      json = { count: 1, results: [{ id: 1, facility: 101, title: 'Fixture room photo', category: 'rooms', image_url: `https://api.elparaisohotelltd.com/api/gallery/files/1/full/`, alt_text: 'Hotel bed' }] };
+      json = { count: 1, results: [{ id: 1, facility: 1, title: 'Fixture room photo', category: 'rooms', image_url: `https://api.elparaisohotelltd.com/api/gallery/files/1/full/`, thumbnail_url: '/api/gallery/files/1/thumbnail/', alt_text: 'Hotel bed' }] };
     } else if (url.pathname === '/api/rooms/availability/') {
       json = { room_types: [{ id: 11, available_rooms: 1 }] };
     } else if (url.pathname === '/api/shortstays/availability/') {
@@ -119,6 +125,24 @@ try {
     await capture('invoice', width);
     if (width === 390 || width === 1440) await audit(`Invoice @ ${width}`);
   }
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(origin.href);
+  const switcher = page.locator('.hr-switcher');
+  await switcher.locator('summary').click();
+  await switcher.getByRole('link', { name: 'Caanan Resort' }).click();
+  await page.waitForURL('**/caanan-resort');
+  await page.getByRole('heading', { name: 'Slow days in Rumuruti.' }).waitFor();
+  const resortNavigation = page.getByRole('navigation', { name: 'Caanan Resort navigation' });
+  await resortNavigation.getByRole('link', { name: 'Garden', exact: true }).waitFor();
+  assert.equal(await resortNavigation.getByRole('link', { name: 'Bar & Lounge' }).count(), 0);
+  assert.equal(await page.locator('.story-arrival').getByRole('link', { name: 'Get directions' }).getAttribute('href'),
+    'https://maps.app.goo.gl/fuHdjgeqCpJpvmfF9');
+  await switcher.locator('summary').click();
+  await switcher.getByRole('link', { name: 'Elparaiso Hotel' }).click();
+  await page.waitForURL('**/elparaiso-hotel');
+  await page.getByRole('heading', { name: 'A stay in the heart of Laikipia.' }).waitFor();
+  assert.equal(await page.locator('.story-arrival').getByRole('link', { name: 'Get directions' }).getAttribute('href'),
+    'https://maps.app.goo.gl/bqnUQygTMt633k7R9');
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(origin.href);
   await page.keyboard.press('Tab');
@@ -134,14 +158,9 @@ try {
   await navigation.waitFor({ state: 'hidden' });
   assert.ok(await menu.evaluate(button => button === document.activeElement));
   await page.goto(new URL('/elparaiso-hotel', origin).href);
-  const scenes = page.getByRole('group', { name: 'Featured scenes' });
-  assert.equal(await scenes.getByRole('button', { name: 'Pause slides' }).count(), 0);
-  await scenes.getByRole('button', { name: 'Next slide' }).click();
-  await page.getByRole('heading', { name: 'Make an evening of it' }).waitFor();
-  assert.equal(await scenes.getByRole('button', { name: /Slide 2:/ }).getAttribute('aria-current'), 'true');
-  await scenes.getByRole('button', { name: 'Previous slide' }).focus();
-  await page.keyboard.press('Enter');
-  await page.getByRole('heading', { name: 'Stay beautifully in Laikipia.' }).waitFor();
+  await page.getByRole('heading', { name: 'A stay in the heart of Laikipia.' }).waitFor();
+  const heroImage = page.locator('.hr-cinema img');
+  assert.ok(await heroImage.evaluate(async image => { await image.decode(); return image.naturalWidth > 0; }));
   await page.locator('.hr-cinema').getByRole('link', { name: 'Reserve your stay' }).click();
   await page.waitForURL('**/elparaiso-hotel/reservations?property=elparaiso-hotel');
   await page.goto(new URL('/caanan-resort/private-stays', origin).href);
@@ -152,9 +171,11 @@ try {
   assert.equal(await page.getByText('Fixture private stay').count(), 0);
   await page.goto(new URL('/elparaiso-hotel/gallery', origin).href);
   const photo = page.getByRole('button', { name: 'View photograph: Fixture room photo' });
+  assert.ok(await photo.locator('img').evaluate(async image => { await image.decode(); return image.naturalWidth > 0; }));
   await photo.click();
   const lightbox = page.getByRole('dialog').last();
   await lightbox.waitFor();
+  assert.ok(await lightbox.locator('.gallery-viewer-stage img').evaluate(async image => { await image.decode(); return image.naturalWidth > 0 && image.currentSrc.endsWith('/full/'); }));
   await capture('lightbox', 390);
   await audit('Gallery lightbox');
   await page.keyboard.press('Escape');
@@ -206,6 +227,25 @@ try {
   await page.goto(new URL('/account/invoices/2', origin).href);
   await page.waitForURL('**/account/login?next=*');
   assert.equal(new URL(page.url()).searchParams.get('next'), '/account/invoices/2');
+  await page.goto(new URL('/account/login', origin).href);
+  await page.getByLabel('Email address').fill(account.email);
+  await page.getByLabel('Password', { exact: true }).fill('fixture-password');
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.getByRole('heading', { name: 'Welcome, Fixture' }).waitFor();
+  await page.getByText('Reservation reference fixture-only').waitFor();
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await page.getByRole('heading', { name: 'Welcome back.' }).waitFor();
+  await page.getByRole('link', { name: 'Forgot password?' }).click();
+  await page.getByLabel('Email address').fill(account.email);
+  await page.getByRole('button', { name: 'Email reset link' }).click();
+  await page.getByRole('status').filter({ hasText: 'Fixture account response' }).waitFor();
+  await page.goto(new URL('/account/register', origin).href);
+  await page.getByLabel('Full name').fill(account.name);
+  await page.getByLabel('Phone number').fill('+254712345678');
+  await page.getByLabel('Email address').fill(account.email);
+  await page.getByLabel('Password', { exact: true }).fill('fixture-password');
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await page.getByRole('status').filter({ hasText: 'Fixture account response' }).waitFor();
   const severe = Object.entries(accessibility).flatMap(([name, issues]) =>
     issues.filter(issue => ['critical', 'serious'].includes(issue.impact)).map(issue => `${name}: ${issue.id}`));
   assert.deepEqual(severe, [], 'Critical or serious accessibility findings');
@@ -213,6 +253,7 @@ try {
   assert.equal(missing.status(), 404);
   await page.getByRole('heading', { name: 'Page not found' }).waitFor();
   assert.deepEqual(errors, []);
+  console.log(`Passed ${engine} release acceptance at ${viewports.map(([width]) => width).join(', ')}px.`);
 } finally {
   await browser.close();
 }

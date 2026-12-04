@@ -2,11 +2,11 @@ import { Maximize2 } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import GalleryLightbox from '../components/LazyGalleryLightbox';
+import HospitalityImage from '../components/HospitalityImage';
 import SEO from '../components/SEO';
 import { useGallery } from '../hooks/useGallery';
 import { Hero } from './Frame';
 import { diningPhoto, hotelPhoto, properties, resort } from './properties';
-import useHotelCatalogue from './useHotelCatalogue';
 
 const localPhotographs = [
   { id: 'editorial-room', category: 'rooms', title: 'Accommodation at Elparaiso Hotel', alt_text: hotelPhoto.alt, image_url: hotelPhoto.src, src_set: hotelPhoto.srcSet, thumbnail_url: '/images/editorial/hotel-640.webp' },
@@ -21,8 +21,8 @@ function Photograph({ image, onOpen }) {
   return <figure className="hr-gallery-item">
     {failed ? <div className="hr-room-no-photo">Photograph unavailable</div>
       : <button type="button" aria-haspopup="dialog" aria-label={`View photograph: ${image.title}`} onClick={onOpen}>
-        <img src={image.thumbnail_url || image.image_url} srcSet={image.src_set}
-          sizes={image.src_set ? '(max-width: 550px) 92vw, 48vw' : undefined} alt={image.alt_text || image.title} width="640" height="480" loading="lazy" decoding="async" onError={() => setFailed(true)} />
+        <HospitalityImage src={image.thumbnail_url || image.image_url} fallbackSrc={image.image_url} srcSet={image.src_set}
+          sizes="(max-width: 550px) 92vw, 48vw" alt={image.alt_text || image.title} width={640} height={480} onError={() => setFailed(true)} />
         <span className="hr-photo-trigger" aria-hidden="true">{image.title}<Maximize2 size={18} /></span>
       </button>}
     <figcaption className="hr-visually-hidden">{image.title}{image.description && <p>{image.description}</p>}</figcaption>
@@ -59,24 +59,20 @@ export default function Photography({ property }) {
   const [category, setCategory] = useState('');
   const [destination, setDestination] = useState(property?.slug || properties[0].slug);
   const selectedProperty = property || properties.find(item => item.slug === destination);
-  const { facility, data, error, retry } = useHotelCatalogue(selectedProperty);
   const path = useLocation().pathname;
   const isResort = selectedProperty === resort;
   const canonicalGallery = property?.slug === resort.slug ? "/caanan-resort/gallery" : "/gallery";
-  return <main className="hr-page">
+  return <main className={`hr-page hr-photography${isResort ? " hr-resort" : ""}`}>
     <SEO resort={isResort} title={`${selectedProperty.name} gallery`} description={`Explore published photographs of ${selectedProperty.name}.`} path={canonicalGallery} />
-    <Hero title="The photo collection" compact kicker={selectedProperty.name} />
+    <Hero title="Through our lens" compact kicker={selectedProperty.name} />
     <section className="hr-wrap hr-section">
       <div className="hr-section-heading">
-        <h2>Browse photographs</h2>
+        <h2>The collection</h2>
         {!property && <label className="hr-field">Property<select value={destination} onChange={event => { setDestination(event.target.value); setCategory(''); }}>{properties.map(property => <option key={property.slug} value={property.slug}>{property.name}</option>)}</select></label>}
       </div>
       <>
         <div className="hr-gallery-filters" role="group" aria-label="Photo categories">{['', ...(isResort ? resortCategories : hotelCategories)].map(item => <button key={item} type="button" aria-pressed={item === category} onClick={() => setCategory(item)}>{labels[item] || 'All photographs'}</button>)}</div>
-        {facility ? <LiveCollection key={`${selectedProperty.slug}:${category}`} category={category} facility={facility.id} allowLocal={!isResort} propertyName={selectedProperty.name} />
-          : <><PhotoCollection key={category} images={isResort ? [] : localPhotographs.filter(image => !category || image.category === category)} />
-            {data && (isResort || category) && !(!isResort && localPhotographs.some(photo => photo.category === category)) && <p>No photographs are available in this category.</p>}
-            {error && <div className="hr-state" role="alert"><p>The full photo collection is temporarily unavailable.</p><button type="button" className="hr-button hr-button--outline" onClick={retry}>Reload photographs</button></div>}</>}
+        <LiveCollection key={`${selectedProperty.slug}:${category}`} category={category} facility={selectedProperty.galleryFacilityId} allowLocal={!isResort} propertyName={selectedProperty.name} />
       </>
       {!isResort && <Link className="hr-text-link" to={path === '/gallery' ? '/elparaiso-hotel' : '/elparaiso-hotel/stay'}>{path === '/gallery' ? 'Visit Elparaiso Hotel' : 'Explore hotel rooms'}</Link>}
     </section>

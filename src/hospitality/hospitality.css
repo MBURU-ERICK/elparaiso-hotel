@@ -682,3 +682,138 @@
 }
 
 .hr-photo-moment img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* Shared guest surfaces and property accents */
+.guest-experience.hotel-elegance {
+  --editorial-paper: #f8f5ef;
+  --editorial-panel: #ebe3d6;
+  --editorial-ink: #252822;
+  --editorial-deep: #252822;
+  --editorial-accent: #e5cea0;
+  --radius-card: 12px;
+  --radius-control: 6px;
+}
+.guest-experience .hr-resort,
+.guest-experience .hr-header--resort {
+  --hr-ivory: #f7f4ea;
+  --hr-sand: #e4ebdd;
+  --hr-forest: #253d32;
+  --hr-deep: #253d32;
+  --hr-line: #bdc7b7;
+}
+.guest-experience .hr-header--resort:not(.hr-header--overlay) { background: #f7f4ea; color: #253d32; }
+.hr-header--resort .hr-header-book { background: #d8e1ca; color: #253d32; }
+.hr-page { --hr-space: clamp(2.75rem, 6.5vw, 7rem); }
+.hr-wrap, .hr-header-inner { --hr-content-width: 112rem; }
+.hr-button { border-radius: 5px; }
+.hr-section-heading { align-items: end; }
+.hr-page .hr-section-heading h2 { font-size: clamp(2.2rem, 4.8vw, 4.45rem); }
+.hr-page .hr-hero--compact { min-height: clamp(17rem, 37vw, 31rem); }
+.hr-hero--ink { background: #454d40; }
+.hr-resort .hr-hero--ink { background: #253d32; }
+
+.hr-destination-chapter .hr-opening-grid { align-items: stretch; gap: clamp(1.4rem, 3.4vw, 3.5rem); }
+.hr-destination-chapter .hr-destination {
+  display: flex;
+  flex-direction: column;
+  margin-top: 0;
+  border: 1px solid #d9cebc;
+  border-radius: 12px;
+  overflow: clip;
+  background: #fffaf2;
+}
+.hr-destination-chapter .hr-destination:nth-child(even) { margin-top: 0; background: #eff0e6; border-color: #c7cfbf; }
+.hr-destination-chapter .hr-destination-image { aspect-ratio: 16 / 10; }
+.hr-destination-chapter .hr-destination-copy {
+  flex: 1;
+  display: grid;
+  align-content: start;
+  justify-content: stretch;
+  padding: clamp(1.15rem, 2.75vw, 2.5rem);
+  gap: .8rem;
+  border-bottom: 0;
+}
+.hr-destination-chapter .hr-destination-copy p { max-width: 47ch; }
+.hr-destination-chapter .hr-destination-copy h2 { font-size: clamp(2rem, 3.7vw, 3.6rem); }
+.hr-destination-chapter .hr-destination-copy .hr-kicker { color: #5f5138; }
+.hr-destination:nth-child(even) .hr-button { background: #253d32; }
+.hr-destination-chapter .hr-destination-copy .hr-button { padding-inline: .9rem; min-height: 44px; }
+.hr-resort-garden-image { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; margin-top: 1.5rem; border-radius: 10px; }
+.hr-gateway .hr-photo-moment { max-height: 37rem; }
+.hr-gateway .hr-gateway-close h2 { font-size: clamp(2.8rem, 6vw, 6rem); }
+
+.hr-room-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: clamp(1.3rem, 3vw, 2.5rem);
+  margin-top: 1.5rem;
+}
+.hr-accommodation .hr-room-list .hr-room-row,
+.hr-featured-room {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+  overflow: clip;
+  border: 1px solid var(--hr-line);
+  border-radius: 12px;
+  background: var(--hr-white);
+  box-shadow: 0 10px 26px #28271e09;
+}
+.hr-accommodation .hr-room-list .hr-room-row > div:last-child,
+.hr-featured-room .hr-room-facts { padding: clamp(1rem, 2.5vw, 2rem); }
+.hr-accommodation .hr-room-list .hr-room-row > .hr-room-no-photo { padding: 0; }
+.hr-room-photo img { transition: transform .25s ease; }
+.hr-room-photo:hover img { filter: none; transform: scale(1.025); }
+.hr-room-photo:focus-visible { outline-offset: -4px; }
+.hr-editorial-card-media, .hr-service-photo img, .story-photo { border-radius: 10px; }
+.hr-featured-room .hr-editorial-card-media { border-radius: 0; }
+.hr-featured-room .hr-room-facts p { margin-block: .3rem; }
+
+.hr-photography .hr-gallery-item { margin: 0; }
+.hr-photography .hr-gallery-item button { border-radius: 10px; position: relative; }
+.hr-photography .hr-photo-trigger { background: #242820e8; color: #fffdf8; }
+.hr-photography .hr-gallery-filters button { min-height: 44px; }
+
+.hr-reservation :is(.reservation-panel, .reservation-summary, .reservation-room),
+.guest-experience :is(.customer-workspace, .customer-auth) :is(.portal-panel, .portal-form input, .portal-form textarea, .portal-form select) {
+  border-radius: var(--radius-card, 12px);
+}
+.guest-experience :is(.customer-workspace, .customer-auth) :is(h1,h2,h3) { font-family: var(--hr-display); font-weight: 400; }
+.guest-experience :is(.customer-sidebar, .auth-card) { border-radius: var(--radius-card); }
+@media (max-width: 760px) {
+  .hr-section-heading { align-items: start; }
+  .hr-accommodation .hr-room-list { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hr-room-photo img { transition: none; }
+  .hr-room-photo:hover img { transform: none; }
+}
+@media (min-width: 1211px) and (max-width: 1400px) {
+  .hr-desktop-links, .hr-header-actions { gap: .75rem; }
+  .hr-header--resort .hr-desktop-links a { font-size: .78rem; }
+}
+@media (min-width: 1211px) {
+  .hr-header .hr-open-menu { display: none; }
+}
+.hr-conference-packages { margin-block: 1.5rem 3rem; }
+.hr-conference-packages img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+.hr-package-offerings { white-space: pre-line; }
+.hr-featured-room .hr-editorial-card-copy { padding: clamp(1rem, 2.5vw, 2rem) clamp(1rem, 2.5vw, 2rem) 0; }
+.hr-featured-room .hr-editorial-card-media { aspect-ratio: 3 / 2; overflow: clip; }
+.hr-featured-room .hr-editorial-card-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.hr-featured-room .hr-room-facts { padding-top: .75rem; }
+.hr-footer-locations section { display: grid; justify-items: start; }
+.hr-footer-locations section + section { border-top: 1px solid #fff3; padding-top: 1rem; }
+.hr-resort-chapter .hr-resort-garden-image { height: clamp(12rem, 29vw, 29rem); }
+@media (min-width: 761px) {
+  .hr-featured-rooms { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 900px) {
+  .guest-experience .customer-sidebar { padding: 1rem var(--hr-edge); gap: .7rem; border-radius: 0; }
+  .guest-experience .customer-sidebar nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem; }
+  .guest-experience .customer-sidebar nav a { display: flex; align-items: center; min-height: 44px; padding: .45rem .65rem; }
+  .guest-experience .customer-identity { padding-top: .65rem; }
+}

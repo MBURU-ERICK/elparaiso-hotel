@@ -77,3 +77,34 @@ test('API media references resolve securely and cancellation aborts the deadline
   controller.abort();
   assert.ok(signal.aborted);
 });
+
+test('MagnaHost request URLs encode query hyphens without changing their values', async () => {
+  const { apiRequestUrl, productionApiOrigin, stagingApiOrigin } = await import('../src/config/api.js');
+  const path = '/api/customers/booking-options/?facility=caanan-resort&start_date=2027-01-11&search=a%2Db';
+  const request = new URL(apiRequestUrl(path));
+  assert.equal(request.origin, productionApiOrigin);
+  assert.equal(request.pathname, '/api/customers/booking-options/');
+  assert.equal(request.search, '?facility=caanan%2Dresort&start_date=2027%2D01%2D11&search=a%2Db');
+  assert.equal(request.searchParams.get('facility'), 'caanan-resort');
+  assert.equal(apiRequestUrl(path, stagingApiOrigin), stagingApiOrigin + path);
+});
+
+test('hospitality images preserve local assets, signed HTTPS URLs and protected routes', async () => {
+  const { apiMediaUrl, productionApiOrigin } = await import('../src/config/api.js');
+  assert.equal(apiMediaUrl('/images/editorial/hotel-640.webp?v=2'), '/images/editorial/hotel-640.webp?v=2');
+  assert.equal(apiMediaUrl('https://images.example/photo.webp?signature=a-b'), 'https://images.example/photo.webp?signature=a-b');
+  for (const host of ['http://localhost:8000', 'https://expired.trycloudflare.com', 'https://www.elparaisohotelltd.com']) {
+    assert.equal(apiMediaUrl(host + '/api/gallery/files/8/thumbnail/?v=2'), productionApiOrigin + '/api/gallery/files/8/thumbnail/?v=2');
+  }
+});
+
+test('private stays skip legacy gallery covers while retaining published attachments and static images', async () => {
+  const { unitPhotos } = await import('../src/utils/unitPhotos.js');
+  const origin = 'https://api.elparaisohotelltd.com';
+  assert.deepEqual(unitPhotos({ images: [
+    origin + '/api/gallery/files/10/thumbnail/',
+    '/api/gallery/files/17/full/',
+    { image_url: '/images/stay.webp' },
+    origin + '/api/gallery/files/17/full/',
+  ] }), [origin + '/api/gallery/files/17/full/', '/images/stay.webp']);
+});

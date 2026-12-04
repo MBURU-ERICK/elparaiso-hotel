@@ -2,13 +2,14 @@ import { useState } from 'react';
 import { ArrowUpRight, MapPin } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import GalleryLightbox from '../components/LazyGalleryLightbox';
+import HospitalityImage from '../components/HospitalityImage';
 import SEO from '../components/SEO';
 import { useGallery } from '../hooks/useGallery';
 import BookingWidget from './BookingWidget';
 import CinematicHero from './CinematicHero';
 import Directions from './Directions';
 import { Action, EditorialImage } from './Frame';
-import { cinematicScenes, editorialPhoto, photoFor } from './cinematicScenes';
+import { editorialPhoto, photoFor } from './cinematicScenes';
 import { bookingPath, diningPhoto, hotel, hotelPhoto, propertyPath } from './properties';
 import useHotelCatalogue from './useHotelCatalogue';
 import './property-story.css';
@@ -76,7 +77,7 @@ function PhotoJournal({ property, photos, loading, error, retry }) {
       <Link className="hr-text-link" to={propertyPath(property, 'gallery')}>Browse the gallery<ArrowUpRight size={17} aria-hidden="true" /></Link></div>
     {visible.length > 0 && <div className="story-photo-spread">{visible.map(photo =>
       <button type="button" key={photo.id} aria-haspopup="dialog" aria-label={`View photograph: ${photo.title}`} onClick={() => setActive(photo.id)}>
-        <img src={photo.thumbnail_url || photo.image_url} alt={photo.alt_text || photo.title} loading="lazy" decoding="async" width="640" height="480"
+        <HospitalityImage src={photo.thumbnail_url || photo.image_url} fallbackSrc={photo.image_url} alt={photo.alt_text || photo.title} width={640} height={480}
           onError={() => setFailed(ids => [...ids, photo.id])} />
         <span><ArrowUpRight size={22} aria-hidden="true" /></span>
       </button>
@@ -92,7 +93,9 @@ function Arrival({ property }) {
   const { latitude, longitude } = property.coordinates;
   return <section className="story-arrival">
     <div><h2>Find {property.shortName}</h2><address>{property.address}</address>
-      <Directions property={property} className="hr-button hr-button--outline" /></div>
+      <div className="hr-actions"><Directions property={property} className="hr-button hr-button--outline" />
+      {property.contacts.phone && <a className="hr-text-link" href={`tel:${property.contacts.phone.international}`}>{property.contacts.phone.display}</a>}
+      <Link className="hr-text-link" to={propertyPath(property, 'contact')}>Contact {property.shortName}</Link></div></div>
     <div className="story-pin">
       <MapPin size={50} strokeWidth={1} aria-hidden="true" />
       <span>{latitude.toFixed(5)}° N &nbsp; {longitude.toFixed(5)}° E</span>
@@ -103,8 +106,8 @@ function Arrival({ property }) {
 export default function PropertyOverview({ property }) {
   const isHotel = property === hotel;
   const story = stories[property.slug];
-  const { facility, rooms, units, error: catalogueError } = useHotelCatalogue(property);
-  const gallery = useGallery({ facility: facility?.id, enabled: Boolean(facility) });
+  const { rooms, units } = useHotelCatalogue(property);
+  const gallery = useGallery({ facility: property.galleryFacilityId });
   const images = gallery.images;
   const inventory = (isHotel ? rooms : units)[0];
   const inventorySrc = inventory?.image_url || inventory?.images?.[0]?.image_url || inventory?.images?.[0];
@@ -117,9 +120,12 @@ export default function PropertyOverview({ property }) {
 
   return <main className={`hr-page hr-cinematic property-story ${isHotel ? 'story-hotel' : 'hr-resort story-resort'}`}>
     <SEO resort={!isHotel} title={property.name} description={property.introduction} path={propertyPath(property)} />
-    <CinematicHero name={isHotel ? 'Elparaiso Hotel · Rumuruti' : 'Discover Caanan Resort'}
-      scenes={cinematicScenes(property, images)} reserve={bookingPath(property)} reserveLabel={isHotel ? 'Reserve your stay' : 'Plan your visit'}
-      discover="#explore" discoverLabel={isHotel ? 'Explore the hotel' : 'Discover the resort'} discoveryFirst={!isHotel} />
+    <CinematicHero name={`${property.name} · Rumuruti`}
+      title={isHotel ? 'A stay in the heart of Laikipia.' : 'Slow days in Rumuruti.'}
+      copy={isHotel ? 'Settle into your room, share a meal and make time for the people who brought you here.' : 'Find a private stay, spend time in the garden and meet around the table at Caanan Resort.'}
+      image={isHotel ? hotelPhoto : garden || inventoryPhoto}
+      reserve={bookingPath(property)} reserveLabel={isHotel ? 'Reserve your stay' : 'Plan your visit'}
+      discover="#explore" discoverLabel={isHotel ? 'Explore the hotel' : 'Discover the resort'} />
     <section id="explore" className={`story-opening${introPhoto ? ' story-with-portrait' : ''}`}>
       <h2>{story.title}</h2><p>{story.intro}</p>
       <StoryPhoto image={introPhoto} sizes="(max-width: 720px) 70vw, 30vw" />
@@ -132,8 +138,7 @@ export default function PropertyOverview({ property }) {
       return <Chapter key={entry.route} property={property} entry={entry} image={image} companion={companion} inventory={entry.layout === 'stay' ? inventory : undefined} />;
     })}
     <PhotoJournal key={property.slug} property={property} photos={preview}
-      loading={Boolean(facility) && gallery.loading} error={gallery.error} retry={gallery.retry} />
-    {catalogueError && !isHotel && <p className="story-media-note" role="status">The resort’s live photo collection could not be refreshed.</p>}
+      loading={gallery.loading} error={gallery.error} retry={gallery.retry} />
     <Arrival property={property} />
     <BookingWidget property={property} />
     <section className={`story-invitation${closePhoto ? ' story-has-photo' : ''}`}>

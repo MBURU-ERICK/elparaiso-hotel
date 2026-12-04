@@ -31,7 +31,9 @@ export default function GuestBooking({ initialService = 'hotel', embedded = fals
     const controller = new AbortController();
     customerRequest(facilityQuery('/api/customers/booking-options/', property), { signal: controller.signal }).then(data => {
       if (controller.signal.aborted) return;
-      const currentEvents = (data.events || []).filter(event => isCurrentEvent(event, today));
+      const scopedFacility = data.facilities.find(item => item.code === property?.facilityCode);
+      const currentEvents = (data.events || []).filter(event =>
+        isCurrentEvent(event, today) && (!property || (scopedFacility && String(event.facility) === String(scopedFacility.id))));
       setOptions({ ...emptyOptions, ...data, events: currentEvents }); setError('');
       setForm(previous => {
         const old = property ? { ...previous, facility: String(data.facilities.find(item => item.code === property.facilityCode)?.id || '') } : previous;

@@ -14,24 +14,6 @@
   --story-accent: #a56b4f;
   --story-shade: #d9c9ae;
 }
-.property-story .hr-cinema { min-height: max(38rem, 96svh); }
-.property-story .hr-cinema-inner { padding-inline: var(--story-edge); }
-.property-story .hr-cinema-text h1 { font-size: clamp(3.6rem, 8.9vw, 9rem); max-width: 12ch; }
-.story-resort .hr-cinema { background: #203b2c; }
-.story-resort .hr-cinema-text h1 { max-width: 13ch; }
-.story-resort .hr-cinema:not(:has(.hr-cinema-frame)) .hr-cinema-inner {
-  background: radial-gradient(ellipse at 85% 40%, #405742, transparent 55%);
-  align-items: center;
-}
-.story-resort .hr-cinema .hr-button--light { background: #f7f3e9; }
-.property-story .hr-cinema-discover {
-  aspect-ratio: 1;
-  border: 1px solid #fff8;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  border-radius: 50%;
-}
 .property-story :is(.story-opening, .story-chapter, .story-arrival, .story-journal, .story-invitation) h2 {
   font-size: clamp(2.75rem, 6vw, 6.5rem);
   letter-spacing: -.055em;
@@ -148,8 +130,6 @@
   .property-story .hr-button { transition: background-color 180ms, color 180ms, border-color 180ms, scale 180ms; }
 }
 @media (max-width: 760px) {
-  .property-story .hr-cinema-text h1 { font-size: clamp(2.75rem, 10.5vw, 5rem); }
-  .property-story .hr-cinema { min-height: max(37rem, 94svh); }
   .story-opening, .story-opening.story-with-portrait, .story-chapter, .story-arrival { grid-template-columns: minmax(0,1fr); }
   .story-opening { gap: 1.25rem; }
   .story-with-portrait .story-photo { grid-area: auto; width: 74%; justify-self: end; }
@@ -166,6 +146,3 @@
 
 .story-garden .story-lead-photo, .story-invitation .story-photo { width: 100%; aspect-ratio: auto; }
 .story-invitation, .story-garden { overflow: clip; }
-@media (max-width: 430px) {
-  .property-story .hr-cinema-controls:has(.hr-cinema-markers button:nth-child(4)) { flex-wrap: wrap; }
-}

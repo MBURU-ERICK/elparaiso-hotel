@@ -1,0 +1,28 @@
+--- a/deploy/magnahost/cgi_gateway/gateway.py
++++ b/deploy/magnahost/cgi_gateway/gateway.py
+@@ -28,7 +28,7 @@
+ 
+ TOKEN = re.compile(r"[!#$%&'*+.^_`|~0-9A-Za-z-]+")
+ LENGTH = re.compile(r"(?:0|[1-9][0-9]{0,11})")
+-PCHAR = r"A-Za-z0-9._~!$&'()*+,;=:@/-"
++PCHAR = r"A-Za-z0-9._~!$&'()*+,;=:@/\-"
+ PATH = re.compile(rf"(?:[{PCHAR}]|%[0-9A-Fa-f]{{2}})+")
+ QUERY = re.compile(rf"(?:[{PCHAR}?]|%[0-9A-Fa-f]{{2}})*")
+ CONTROL = re.compile(r"[\x00-\x1f\x7f]")
+--- a/deploy/magnahost/cgi_gateway/tests/test_gateway.py
++++ b/deploy/magnahost/cgi_gateway/tests/test_gateway.py
+@@ -23,6 +23,14 @@
+         self.assertEqual(gateway.target(BASE | {
+             "REQUEST_URI": uri, "QUERY_STRING": uri.split("?")[1],
+         }), (uri, "/echo/café"))
++
++    def test_facility_and_dates_preserve_literal_query_hyphens(self):
++        path = "/api/rooms/availability/"
++        query = "facility=elparaiso-hotel&check_in=2027-01-11&check_out=2027-01-12"
++        uri = f"{path}?{query}"
++        self.assertEqual(gateway.target(BASE | {
++            "REQUEST_URI": uri, "QUERY_STRING": query,
++        }), (uri, path))
+ 
+     def test_malformed_targets(self):
+         for uri in ("http://example.test/", "//evil.test/", "/../", "/%2e%2e/",

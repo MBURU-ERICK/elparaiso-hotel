@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import HospitalityImage from '../components/HospitalityImage';
 import SEO from '../components/SEO';
 import { FavouriteRoom, RoomFilters } from '../components/RoomPreferences';
 import { useRoomPreferences } from '../hooks/useRoomPreferences';
@@ -27,7 +28,7 @@ function RoomPhoto({ room }) {
   if (!room.image_url || failed) return <div className="hr-room-no-photo">Photograph unavailable</div>;
   return <>
     <button type="button" className="hr-room-photo" aria-label={`View photograph of ${room.name}`} aria-haspopup="dialog" onClick={() => setView(true)}>
-      <img src={room.image_url} width="800" height="600" alt={room.name} loading="lazy" decoding="async" onError={() => setFailed(true)} />
+      <HospitalityImage src={room.image_url} alt={room.name} onError={() => setFailed(true)} />
     </button>
     {view && <GalleryLightbox images={[{ id: room.id, image_url: room.image_url, title: room.name, alt_text: room.name }]} onClose={() => setView(false)} />}
   </>;
@@ -59,7 +60,7 @@ export default function Accommodation({ roomId }) {
     const rate = Number(guests === 2 ? item.double_occupancy_rate : item.nightly_rate);
     return Number(item.max_occupancy) >= guests && (!maxRate || (rate > 0 && rate <= Number(maxRate)));
   }));
-  return <main className="hr-page">
+  return <main className={`hr-page hr-accommodation${roomId ? " hr-accommodation--detail" : ""}`}>
     <SEO title={room?.name || 'Hotel Rooms in Rumuruti, Laikipia'} description="Explore Elparaiso Hotel rooms, compare nightly rates and request your stay in Rumuruti." path={roomId ? `/elparaiso-hotel/stay/${roomId}` : '/rooms'} noindex={!!roomId && !room} />
     <Hero title={roomId ? room?.name || 'Room details' : 'Stay at Elparaiso Hotel'} kicker={hotel.location}
       copy={roomId ? undefined : 'Explore the room collection and compare rates for your visit to Rumuruti.'}

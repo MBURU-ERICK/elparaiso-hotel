@@ -7,6 +7,7 @@ import { customerRequest } from '../customer/customerApi';
 import { shortstayApi } from '../services/shortstayApi';
 import { checkAvailability } from '../services/bookingApi';
 import { todayInNairobi, nextStayDate } from '../utils/stayDates';
+import { unitPhotos } from '../utils/unitPhotos';
 import { estimateBooking, stayNights } from '../utils/bookingQuote';
 import { validateStaySearch, validateGuestDetails } from '../utils/reservationValidation';
 import { HomePhoto } from '../components/HomeLive';
@@ -55,7 +56,7 @@ function StayWizard({ property, initialSearch }) {
     check_in: form.start_date, check_out: form.end_date, adults: form.guests, children: form.children,
   }));
   const selected = choices.find(room => String(room.id) === (form.service === 'hotel' ? form.room_type : form.unit));
-  const photoFor = room => apiMediaUrl(room?.image_url || room?.images?.[0]?.image_url || room?.images?.[0]);
+  const photoFor = room => apiMediaUrl(room?.image_url) || unitPhotos(room)[0];
   const quote = options ? estimateBooking(selected ? { ...form, facility: String(selected.facility) } : form, options) : null;
   const selectedAvailability = available?.find(room => String(room.id) === String(selected?.id));
   const selectionAllowed = !!selected && !unavailableUnits.includes(selected.id) && !!quote && (!selectedAvailability || selectedAvailability.available_rooms >= Math.ceil(Number(form.guests) / Number(form.occupancy)));

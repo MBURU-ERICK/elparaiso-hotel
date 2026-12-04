@@ -6,7 +6,7 @@ import SEO from '../components/SEO';
 import { useGallery } from '../hooks/useGallery';
 import ResortGardenPhoto from './ResortGardenPhoto';
 import CinematicHero from './CinematicHero';
-import { cinematicScenes, editorialPhoto, photoFor } from './cinematicScenes';
+import { editorialPhoto, photoFor } from './cinematicScenes';
 import EditorialCard from './EditorialCard';
 import BookingWidget from './BookingWidget';
 import { Action, EditorialImage } from './Frame';
@@ -15,19 +15,21 @@ import useHotelCatalogue from './useHotelCatalogue';
 
 const GalleryMoment = lazy(() => import('./GalleryMoment'));
 
-function DestinationPanel({ property, facility }) {
+function DestinationPanel({ property, facility, cover = property.image }) {
   const path = propertyPath(property);
   return <article className="hr-destination">
-    <Link className={`hr-destination-image${property.image ? '' : ' hr-destination-image--type'}`} to={path} aria-label={property.image ? `Explore ${property.name}` : property.name}>
-      {property.image
-        ? <EditorialImage image={property.image} sizes="(max-width: 650px) 92vw, (max-width: 1540px) 46vw, 700px" />
+    <Link className={`hr-destination-image${cover ? '' : ' hr-destination-image--type'}`} to={path} aria-label={`Explore ${property.name}`}>
+      {cover
+        ? <EditorialImage image={cover} sizes="(max-width: 650px) 92vw, (max-width: 1540px) 46vw, 700px" />
         : <><span aria-hidden="true">{property.shortName}{' '}<small>{property.kind}</small></span><ResortGardenPhoto facility={facility} className="hr-destination-live-photo" /></>}
     </Link>
     <div className="hr-destination-copy">
-      <div><h2><Link to={path}>{property.name}</Link></h2><p>{property.introduction}</p></div>
-      <Action to={path} variant="outline">Explore {property.name}</Action>
+      <p className="hr-kicker">{property.location}</p>
+      <h2><Link to={path}>{property.name}</Link></h2>
+      <p>{property.introduction}</p>
+      <div className="hr-actions"><Action to={path}>Explore {property.shortName}</Action><Link className="hr-text-link" to={bookingPath(property)}>{property.bookingLabel}</Link></div>
+      <Directions property={property} />
     </div>
-    <div className="hr-actions"><Link className="hr-text-link" to={bookingPath(property)}>{property.bookingLabel}</Link><Directions property={property} /></div>
   </article>;
 }
 
@@ -35,15 +37,17 @@ function RoomPreview({ room, property = hotel }) {
   const path = propertyPath(property, property === resort ? `private-stays/${room.id}` : `rooms/${room.id}`);
   const image = room.image_url || room.images?.[0]?.image_url || room.images?.[0];
   const rate = Number(room.nightly_rate);
+  const reservation = `${bookingPath(property)}&${property === resort ? 'unit' : 'room_type'}=${room.id}`;
+  const capacity = room.max_occupancy || room.max_guests;
   const amenities = Array.isArray(room.amenities) ? room.amenities.filter(item => typeof item === 'string') : [];
   return <article className="hr-featured-room">
     <EditorialCard title={room.name} to={path} action="View accommodation details" variant="accommodation"
       image={typeof image === 'string' ? { src: image, alt: room.name, width: 800, height: 600 } : undefined} />
     <div className="hr-room-facts">
-      <p>Up to {room.max_occupancy || room.max_guests} guests</p>
+      {capacity && <p>Up to {capacity} guests</p>}
       {!!amenities.length && <p>{amenities.slice(0, 3).join(' · ')}</p>}
       {Number.isFinite(rate) && rate > 0 && <p>KES {rate.toLocaleString('en-KE')} / night{property === hotel ? ", single occupancy" : ""}</p>}
-      <Link className="hr-text-link" to={bookingPath(property)}>{property.bookingLabel}</Link>
+      <Link className="hr-text-link" to={reservation}>{property.bookingLabel}</Link>
     </div>
   </article>;
 }
@@ -67,17 +71,19 @@ function GalleryPreview({ facility }) {
 }
 
 export default function Gateway() {
-  const { rooms, facility, data, error, retry } = useHotelCatalogue();
+  const { rooms, data, error, retry } = useHotelCatalogue();
   const privateStays = useHotelCatalogue(resort);
-  const { images } = useGallery({ facility: facility?.id, featured: true, enabled: Boolean(facility) });
+  const { images } = useGallery({ facility: hotel.galleryFacilityId });
   const conferencePhoto = editorialPhoto(photoFor(images, 'conference'));
   return <main className="hr-page hr-gateway hr-cinematic">
     <SEO title="Elparaiso Hotel & Caanan Resort" description="Explore Elparaiso Hotel in Rumuruti, discover Caanan Resort, and plan your next stay." brandTitle="Elparaiso Hotel & Caanan Resort" image={hotelPhoto.src} imageAlt={hotelPhoto.alt} />
-    <CinematicHero name="Elparaiso Hospitality · Laikipia" scenes={cinematicScenes(hotel, images)}
-      reserve="#reserve" reserveLabel="Plan your stay" discover="#properties" discoverLabel="Explore both properties" />
+    <CinematicHero name="Elparaiso Hospitality · Laikipia"
+      title="Two places to feel at home."
+      copy="Discover Elparaiso Hotel and Caanan Resort, two distinct stays in Rumuruti."
+      image={hotelPhoto} reserve="#reserve" reserveLabel="Plan your stay" discover="#properties" discoverLabel="Explore both properties" />
     <section className="hr-wrap hr-section hr-destination-chapter" id="properties">
       <div className="hr-section-heading"><h2>Two destinations</h2></div>
-      <div className="hr-opening-grid" id="destinations">{properties.map(property => <DestinationPanel key={property.slug} property={property} facility={property === resort ? privateStays.facility?.id : undefined} />)}</div>
+      <div className="hr-opening-grid" id="destinations">{properties.map(property => <DestinationPanel key={property.slug} property={property} cover={property === hotel ? editorialPhoto(photoFor(images, 'rooms')) || hotelPhoto : undefined} facility={property === resort ? resort.galleryFacilityId : undefined} />)}</div>
     </section>
     <BookingWidget />
     <section className="hr-wrap hr-section hr-hospitality-intro">
@@ -115,7 +121,8 @@ export default function Gateway() {
       </div>
     </div></section>
     <section className="hr-resort-chapter"><div className="hr-wrap hr-section hr-split">
-      <div><p className="hr-kicker">Caanan Resort</p><h2>A day in the garden</h2></div>
+      <div><p className="hr-kicker">Caanan Resort</p><h2>A day in the garden</h2>
+        <ResortGardenPhoto facility={resort.galleryFacilityId} className="hr-resort-garden-image" /></div>
       <div className="hr-editorial-links">
         <Link to={propertyPath(resort, 'garden')}>Garden <ArrowUpRight size={16} aria-hidden="true" /></Link>
         <Link to={propertyPath(resort, 'kids-zone')}>Kids Zone <ArrowUpRight size={16} aria-hidden="true" /></Link>
@@ -123,7 +130,7 @@ export default function Gateway() {
         <Link to={propertyPath(resort, 'gallery')}>Resort gallery <ArrowUpRight size={16} aria-hidden="true" /></Link>
       </div>
     </div></section>
-    {facility && <GalleryPreview facility={facility.id} />}
+    <GalleryPreview facility={hotel.galleryFacilityId} />
     <section className="hr-gateway-close">
       <div className="hr-wrap hr-section">
         <h2>Plan your next visit</h2>
