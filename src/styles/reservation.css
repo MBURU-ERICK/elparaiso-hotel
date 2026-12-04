@@ -56,3 +56,20 @@
 @media(max-width:1023px) { .reservation-layout { grid-template-columns: 1fr; } .reservation-summary { position: static; } .reservation-progress { overflow-x: auto; padding-bottom: 12px; } .reservation-progress li { flex-shrink: 0; } }
 @media(max-width:520px) { .reservation-container { padding: 24px 16px 48px; } .reservation-fields { grid-template-columns: 1fr; } .reservation-panel { padding: 24px 20px; } .reservation-progress { gap: 20px; } .reservation-progress li { flex-direction: column; font-size: 11px; gap: 8px; } .reservation-actions { align-items: stretch; } .reservation-actions .premium-button { flex: 1; } .reservation-summary { padding: 20px; } }
 @media(prefers-reduced-motion:reduce) { .reservation-page * { transition: none!important; animation: none!important; } }
+
+/* Keep the complete itinerary progress readable at the narrowest viewport. */
+.reservation-panel h2 { scroll-margin-top: 6rem; }
+.reservation-progress a:focus-visible,
+.reservation-progress button:focus-visible {
+  outline: 2px solid var(--hr-forest);
+  outline-offset: 2px;
+}
+@media (max-width: 520px) {
+  .reservation-progress {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .75rem;
+    overflow: visible;
+  }
+  .reservation-progress li { align-items: center; text-align: center; overflow-wrap: anywhere; }
+}

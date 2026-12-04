@@ -6,7 +6,7 @@
 - Confirm the exact Google Maps business pin and final-approach instructions. Directions currently open Google Maps searches from Nyahururu, Nanyuki and Nairobi; journey times are left to live routing.
 - Upload a suitable wide hero photograph in the existing gallery's `general` category. The first returned image is used live. Restaurant and experiences cards use their respective gallery categories; conference uses `general` because the gallery has no conference category.
 - Supply responsive AVIF/WebP variants through the existing image pipeline. The frontend uses supplied thumbnails and originals; it cannot manufacture optimized formats through URL guessing.
-- Confirm the phone number supports WhatsApp: the requested link uses the supplied +254 708 231 994 contact.
+- Confirm the phone number supports WhatsApp: the requested link uses the supplied +254185888500 contact.
 
 ## Editing and behavior
 - Room categories/rates/images remain managed in the existing hotel system (`/api/rooms/types/`). Private stays use `/api/shortstays/units/`. Nothing is snapshotted at build time.
@@ -27,7 +27,7 @@
 - Retried a 375px Chrome screenshot using a writable temporary profile; Chrome failed with `setsockopt: Operation not permitted`. All three requested viewport reviews, screenshot inspection, runtime console and production Lighthouse remain pending in a browser-capable environment.
 
 ## Contact numbers
-Director: 0724 502 872 (+254724502872). Office: 0708 231 994 (+254708231994).
+Director: 0724 502 872 (+254724502872). Office: 0185888500 (+254185888500).
 Both call and WhatsApp destinations are maintained in `src/data/contacts.js`. The floating WhatsApp control offers a labelled choice. Call/WhatsApp connectivity requires testing on a phone; responsive browser review remains blocked by the previously recorded sandbox restriction.
 
 ## Multicolour redesign review
@@ -51,3 +51,13 @@ See `docs/SERENE-BOOKING.md`. Hotel/private stays now use a five-stage request w
 
 ## Four-reference editorial refinement
 About now uses chapter storytelling and a live photo journal; homepage actions are simplified and shared cards are consolidated into one component stylesheet. See `docs/REFERENCE-DESIGN.md` for research, exact scope and validation limitations. Upload varied genuine category photography for the intended presentation. Visual browser review and live booking/email checks are still required; no deployment or commits performed.
+
+## Two-property frontend release
+
+The visitor gateway and property pages ship in the existing React/Vite static build. Existing indexed public URLs stay available, and equivalent Elparaiso property sections use those existing canonical URLs. A directly loaded room detail uses the SPA shell under `/elparaiso-hotel/stay/<room-id>`. Configure that exact numeric route on a non-Vercel host and preserve API, media and admin route precedence.
+
+The display and body fonts are local Latin WOFF2 subsets of Playfair Display and DM Sans, with their SIL licenses in `public/fonts`. The Elparaiso hero, dining photographs and logo are resized WebP derivatives of existing public assets. Originals remain in the repository. The live hotel catalogue and gallery use the existing booking-options and gallery APIs. Hotel scope matches the published Elparaiso facility by name and reads its real ID. Confirm that facility mapping against staging.
+
+Caanan Resort needs approved photographs with captions, its logo, location and directions, contact and social links, published facility and experience content, and an explicit property mapping for catalogue, availability, gallery, reservations and contact routing. Its public page uses typography and exposes reservation status while those details are unavailable. The site also needs approved privacy and terms URLs, verified dining menus and hours, and published meal plans if those are offered. The current reservation form accepts meal requests for the hotel's quotation. Elparaiso general enquiries prepare an email since the legacy enquiry endpoint requires a verified account. A public property-aware enquiry API would be required for direct anonymous form delivery.
+
+The local sandbox denied Vite port binding and prevented installed Chromium and Qt WebEngine from starting. Recheck the published-layout preview and live flows on staging at 320, 375, 390, 480, 768, 1024, 1280, 1440 and 1920 pixels. The build, route and SEO checks exercise the prerendered HTML independently.

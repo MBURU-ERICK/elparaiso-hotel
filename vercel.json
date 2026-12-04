@@ -1,6 +1,122 @@
 {
   "rewrites": [
     {
+      "source": "/elparaiso-hotel/conference",
+      "destination": "/elparaiso-hotel/conference/index.html"
+    },
+    {
+      "source": "/elparaiso-hotel/restaurant/menu",
+      "destination": "/elparaiso-hotel/restaurant/menu/index.html"
+    },
+    {
+      "source": "/elparaiso-hotel/bar-lounge",
+      "destination": "/elparaiso-hotel/bar-lounge/index.html"
+    },
+    {
+      "source": "/caanan-resort/private-stays",
+      "destination": "/caanan-resort/private-stays/index.html"
+    },
+    {
+      "source": "/caanan-resort/garden",
+      "destination": "/caanan-resort/garden/index.html"
+    },
+    {
+      "source": "/caanan-resort/kids-zone",
+      "destination": "/caanan-resort/kids-zone/index.html"
+    },
+    {
+      "source": "/caanan-resort/conference",
+      "destination": "/caanan-resort/conference/index.html"
+    },
+    {
+      "source": "/caanan-resort/restaurant",
+      "destination": "/caanan-resort/restaurant/index.html"
+    },
+    {
+      "source": "/caanan-resort/restaurant/menu",
+      "destination": "/caanan-resort/restaurant/menu/index.html"
+    },
+    {
+      "source": "/caanan-resort/gallery",
+      "destination": "/caanan-resort/gallery/index.html"
+    },
+    {
+      "source": "/caanan-resort/private-stays/:stay",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/properties",
+      "destination": "/properties/index.html"
+    },
+    {
+      "source": "/elparaiso-hotel/rooms",
+      "destination": "/elparaiso-hotel/rooms/index.html"
+    },
+    {
+      "source": "/elparaiso-hotel/restaurant",
+      "destination": "/elparaiso-hotel/restaurant/index.html"
+    },
+    {
+      "source": "/elparaiso-hotel/facilities",
+      "destination": "/elparaiso-hotel/facilities/index.html"
+    },
+    {
+      "source": "/elparaiso-hotel/conferencing",
+      "destination": "/elparaiso-hotel/conferencing/index.html"
+    },
+    {
+      "source": "/elparaiso-hotel/reservations",
+      "destination": "/elparaiso-hotel/reservations/index.html"
+    },
+    {
+      "source": "/caanan-resort/contact",
+      "destination": "/caanan-resort/contact/index.html"
+    },
+    {
+      "source": "/caanan-resort/reservations",
+      "destination": "/caanan-resort/reservations/index.html"
+    },
+    {
+      "source": "/elparaiso-hotel/rooms/:room",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/elparaiso-hotel",
+      "destination": "/elparaiso-hotel/index.html"
+    },
+    {
+      "source": "/caanan-resort",
+      "destination": "/caanan-resort/index.html"
+    },
+    {
+      "source": "/elparaiso-hotel/stay",
+      "destination": "/elparaiso-hotel/stay/index.html"
+    },
+    {
+      "source": "/elparaiso-hotel/dining",
+      "destination": "/elparaiso-hotel/dining/index.html"
+    },
+    {
+      "source": "/elparaiso-hotel/experiences",
+      "destination": "/elparaiso-hotel/experiences/index.html"
+    },
+    {
+      "source": "/elparaiso-hotel/events",
+      "destination": "/elparaiso-hotel/events/index.html"
+    },
+    {
+      "source": "/elparaiso-hotel/gallery",
+      "destination": "/elparaiso-hotel/gallery/index.html"
+    },
+    {
+      "source": "/elparaiso-hotel/contact",
+      "destination": "/elparaiso-hotel/contact/index.html"
+    },
+    {
+      "source": "/elparaiso-hotel/stay/:id([0-9]+)",
+      "destination": "/app.html"
+    },
+    {
       "source": "/booking",
       "destination": "/booking/index.html"
     },
@@ -96,6 +212,10 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=0, must-revalidate"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self'; connect-src 'self' https://api.elparaisohotelltd.com https://staging-api.elparaisohotelltd.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
         }
       ]
     },
@@ -152,6 +272,19 @@
       ]
     },
     {
+      "source": "/:property(elparaiso-hotel|caanan-resort)/reservations",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store"
+        }
+      ]
+    },
+    {
       "source": "/assets/:path*",
       "headers": [
         {
@@ -170,7 +303,7 @@
           "value": "elparaiso-hotel.vercel.app"
         }
       ],
-      "destination": "https://elparaisohotelltd.com/:path*",
+      "destination": "https://www.elparaisohotelltd.com/:path*",
       "permanent": true
     },
     {

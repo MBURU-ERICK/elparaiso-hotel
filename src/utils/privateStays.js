@@ -1,4 +1,6 @@
-export const privateStayMap = 'https://maps.app.goo.gl/vsrm5SShh67vWCde9';
+import { propertyLocations } from '../config/propertyLocations.js';
+
+export const privateStayMap = propertyLocations['caanan-resort'].map;
 export const asList = data => Array.isArray(data) ? data : data?.results || [];
 export function unitPhotos(unit) {
   const seen = new Set();

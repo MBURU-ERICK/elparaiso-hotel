@@ -1,7 +1,4 @@
-
-const API_URL =
-  (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000').trim().replace(/\/+$/, '');
-
+import { apiFetch } from '../config/api';
 let csrfToken = null;
 function getCookie(name) {
   const cookies = document.cookie.split(";");
@@ -40,7 +37,7 @@ if (!["GET", "HEAD", "OPTIONS"].includes(method)) {
   headers["X-CSRFToken"] = token;
 }
 
-  const response = await fetch(`${API_URL}${path}`, {
+  const response = await apiFetch(`${path}`, {
     ...options,
     method,
     credentials: "include",

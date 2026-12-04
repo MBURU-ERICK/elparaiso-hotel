@@ -1,11 +1,10 @@
+import { apiFetch } from '../config/api';
 import { customerRequest } from "../customer/customerApi";
 
-const API_URL = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000').trim().replace(/\/+$/, '');
 
 async function apiRequest(endpoint, options = {}) {
-  const response = await fetch(`${API_URL}${endpoint}`, {
+  const response = await apiFetch(`${endpoint}`, {
     ...options,
-    signal: options.signal || AbortSignal.timeout(15000),
     headers: {
       "Content-Type": "application/json",
       ...options.headers,
@@ -30,12 +29,13 @@ export async function getRoomTypes() {
   return rooms;
 }
 
-export function checkAvailability(checkIn, checkOut) {
+export function checkAvailability(checkIn, checkOut, facilityCode) {
   const params = new URLSearchParams({
     check_in: checkIn,
     check_out: checkOut,
   });
 
+  if (facilityCode) params.set('facility', facilityCode);
   return apiRequest(
     `/api/rooms/availability/?${params.toString()}`
   );

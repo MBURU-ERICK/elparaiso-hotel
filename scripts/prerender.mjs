@@ -1,9 +1,12 @@
-import { createServer } from 'vite';
+import { createServer, loadEnv } from 'vite';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { routeAssetTags } from './prerender-assets.mjs';
-import { canonicalPaths, routeAliases } from '../src/config/site.js';
-const routes = [...canonicalPaths, ...Object.keys(routeAliases), '/booking'];
-const server = await createServer({ mode: 'production', server: { middlewareMode: true, hmr: false, watch: null, ws: false } });
+import { canonicalPaths, routeAliases, propertySectionPaths } from '../src/config/site.js';
+const routes = new Set([...canonicalPaths, ...propertySectionPaths, ...Object.keys(routeAliases), '/booking']);
+const mode = process.argv.includes('--staging') ? 'staging' : 'production';
+const env = loadEnv(mode, process.cwd(), 'VITE_');
+const indexingEnabled = mode !== 'staging' && (process.env.VITE_INDEXING_ENABLED ?? env.VITE_INDEXING_ENABLED) !== 'false';
+const server = await createServer({ mode, server: { middlewareMode: true, hmr: false, watch: null, ws: false } });
 try {
   const { renderPage } = await server.ssrLoadModule('/src/prerender.jsx');
   const template = await readFile('dist/index.html', 'utf8');
@@ -12,6 +15,7 @@ try {
   await writeFile('dist/app.html', template.replace('</head>', '<meta name="robots" content="noindex, nofollow" /></head>'));
   async function documentFor(route) {
     const rendered = await renderPage(route);
+    if (/<script>|<!--\$!-->/.test(rendered.body)) throw new Error(`Incomplete static HTML for ${route}`);
     const metadata = [];
     const body = rendered.body.replace(/<title>[\s\S]*?<\/title>|<meta\b[^>]*\/?>|<link\b[^>]*\/?>/g, tag => { metadata.push(tag); return ''; });
     const head = metadata.length ? metadata.join('') : rendered.head;
@@ -25,5 +29,9 @@ try {
   }
   // Vercel serves this file with status 404 when no static file or rewrite matches.
   await writeFile('dist/404.html', await documentFor('/404.html'));
-  console.log(`Prerendered ${routes.length} route documents and a noindex 404 page; account/staff data excluded.`);
+  if (!indexingEnabled) {
+    await writeFile('dist/robots.txt', 'User-agent: *\nDisallow: /\n');
+    await (await import('node:fs/promises')).rm('dist/sitemap.xml', { force: true });
+  }
+  console.log(`Prerendered ${routes.size} route documents and a noindex 404 page; account/staff data excluded.`);
 } finally { await server.close(); }

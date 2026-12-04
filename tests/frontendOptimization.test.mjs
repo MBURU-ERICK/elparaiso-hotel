@@ -37,7 +37,7 @@ test('failed public refreshes keep prior results, retries refresh immediately, a
 
 test('prerender adds active route CSS and preload dependencies without loading optional viewers', () => {
   const manifest = {
-    'src/pages/PrivateStays.jsx': { file: 'assets/stays.js', css: ['assets/stays.css'], imports: ['shared'], dynamicImports: ['viewer'] },
+    'src/hospitality/PrivateAccommodation.jsx': { file: 'assets/stays.js', css: ['assets/stays.css'], imports: ['shared'], dynamicImports: ['viewer'] },
     shared: { file: 'assets/shared.js', css: ['assets/shared.css'] },
     viewer: { file: 'assets/viewer.js', css: ['assets/viewer.css'] },
   };

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, CalendarDays, Expand } from 'lucide-react';
 import EventDetailsDialog from './EventDetailsDialog';
 
-export default function EventCarousel({ events = [] }) {
+export default function EventCarousel({ events = [], bookingPath = '/booking?service=event' }) {
   const track = useRef(null);
   const trackId = useId();
   const [selected, setSelected] = useState(null);
@@ -43,10 +43,10 @@ export default function EventCarousel({ events = [] }) {
         <p className="event-type">{event.type_name}</p>
         <p className="event-date">{event.start_date ? <><time dateTime={event.start_date}>{event.start_date}</time>{event.end_date && event.end_date !== event.start_date && <> — <time dateTime={event.end_date}>{event.end_date}</time></>}</> : 'Contact us for dates'}</p>
         <p className="event-card-description">{event.description}</p>
-        <Link className="text-link event-book-link" to={`/booking?service=event&event=${event.id}`}>Book this event →</Link>
+        <Link className="text-link event-book-link" to={`${bookingPath}&event=${event.id}`}>Book this event →</Link>
       </article>)}
     </div>
     {events.length > 1 && <p className="event-carousel-status" role="status">Browsing event {Math.min(position.first + 1, events.length)} of {events.length} · Swipe or use the arrows to explore</p>}
-    {selected && events.some(event => event.id === selected.id) && <EventDetailsDialog event={selected} onDismiss={() => setSelected(null)} />}
+    {selected && events.some(event => event.id === selected.id) && <EventDetailsDialog bookingPath={bookingPath} event={selected} onDismiss={() => setSelected(null)} />}
   </section>;
 }

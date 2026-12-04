@@ -20,14 +20,14 @@ for (const path of canonicalPaths) await check(path, async () => {
   assert.match(html, /<h1(?:\s|>)/);
 });
 await check('HTTP redirects to canonical HTTPS', async () => {
-  const response = await get('http://elparaisohotelltd.com/rooms?seo_check=1');
+  const response = await get('http://www.elparaisohotelltd.com/rooms?seo_check=1');
   assert.ok([301, 308].includes(response.status));
   assert.equal(new URL(response.headers.get('location'), site.origin).href, `${site.origin}/rooms?seo_check=1`);
 });
-await check('www redirects to apex and preserves path/query', async () => {
-  const response = await get('https://www.elparaisohotelltd.com/rooms?seo_check=1');
+await check('Apex redirects to www and preserves path/query', async () => {
+  const response = await get('https://elparaisohotelltd.com/rooms?seo_check=1');
   assert.ok([301, 308].includes(response.status), `expected permanent redirect, got ${response.status}`);
-  assert.equal(new URL(response.headers.get('location'), 'https://www.elparaisohotelltd.com').href, `${site.origin}/rooms?seo_check=1`);
+  assert.equal(new URL(response.headers.get('location'), site.origin).href, `${site.origin}/rooms?seo_check=1`);
 });
 for (const [alias, path] of Object.entries(routeAliases)) await check(`alias ${alias}`, async () => {
   const response = await get(`${site.origin}${alias}?seo_check=1`);

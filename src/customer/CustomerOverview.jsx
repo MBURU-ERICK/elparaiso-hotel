@@ -1,15 +1,51 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { hotel, propertyPath, resort } from '../hospitality/properties';
 import { useCustomer } from './context';
 import { usePortalResource } from './usePortalResource';
 import { PortalState, Badge } from './PortalParts';
+
 function Bookings() {
-  const { data, loading, error, retry } = usePortalResource('bookings');
-  return <section className="portal-panel"><h2>Your recent booking requests</h2><PortalState loading={loading} error={error} retry={retry} empty={data && !data.results.length} />{data?.results.map(item => <article className="portal-row" key={item.id}><div><strong>{item.kind === 'hotel' ? 'Hotel stay' : 'Airbnb stay'}</strong><p>{item.check_in} → {item.check_out}</p><small>Reference {item.reference}</small></div><div><Badge>{item.status}</Badge>{item.status === 'checked_out' && <Link to="/account/reviews">Review your stay →</Link>}</div></article>)}</section>;
+  const [page, setPage] = useState(1);
+  const { data, loading, error, retry } = usePortalResource('bookings', page);
+  return <section className="portal-panel portal-stay-history">
+    <h2>Your stays</h2>
+    <PortalState loading={loading} error={error} retry={retry} />
+    {!loading && !error && data?.results.length === 0 && <p className="portal-empty">Your linked reservations will appear here.</p>}
+    {data?.results.map(item => <article className="portal-row" key={item.id}>
+      <div>
+        <strong>{item.facility_name || (item.kind === 'hotel' ? 'Hotel accommodation' : 'Private accommodation')}</strong>
+        <p><time dateTime={item.check_in}>{item.check_in}</time> to <time dateTime={item.check_out}>{item.check_out}</time></p>
+        <small>Reservation reference {item.reference}</small>
+      </div>
+      <div>
+        <Badge>{item.status}</Badge>
+        {item.status === 'checked_out' && <Link to="/account/reviews">Review your stay</Link>}
+      </div>
+    </article>)}
+    {(page > 1 || data?.next) && <nav className="portal-stay-pages" aria-label="Reservation pages">
+      <button type="button" disabled={loading || page === 1} onClick={() => setPage(value => value - 1)}>Previous</button>
+      <span role="status">Page {page}</span>
+      <button type="button" disabled={loading || !data?.next} onClick={() => setPage(value => value + 1)}>Next</button>
+    </nav>}
+  </section>;
 }
+
 export default function CustomerOverview() {
   const { user } = useCustomer();
-  return <><header className="portal-heading"><p className="eyebrow">WELCOME TO YOUR WORKSPACE</p><h1>Hello, {user.name.split(' ')[0]}.</h1><p>A little less admin. More time to look forward to your visit.</p></header>
-    {!user.kra_pin && <p className="portal-notice">Need your KRA PIN on invoices? <Link to="/account/profile">Add your billing KRA PIN in your profile →</Link></p>}
-    <div className="portal-actions-grid"><Link to="/rooms" className="portal-action-card"><span>YOUR NEXT GETAWAY</span><h2>Find your next stay</h2><p>Browse room photos, compare nightly rates and choose your dates.</p><strong>Explore stays →</strong></Link><Link to="/account/requests/new" className="portal-action-card"><span>01 / PLAN TOGETHER</span><h2>Request a quotation</h2><p>Group stays, conferences and tailored services.</p><strong>Start a request →</strong></Link><Link to="/account/invoices" className="portal-action-card"><span>02 / STAY ORGANISED</span><h2>Review your invoices</h2><p>Check the details, report a discrepancy and download a copy.</p><strong>View invoices →</strong></Link></div>
-    {user.verified && <><Bookings /><p className="portal-notice">Visited us recently? <Link to="/account/reviews">Share your experience →</Link></p></>}</>;
+  const firstName = user.name?.trim().split(/\s+/)[0];
+  return <>
+    <header className="portal-heading">
+      <h1>{firstName ? `Welcome, ${firstName}` : 'Your guest account'}</h1>
+      <p>Find your reservations, follow a quotation or review an invoice.</p>
+    </header>
+    {user.verified && <Bookings />}
+    <nav className="portal-guest-links" aria-label="Guest services">
+      <Link to="/account/requests">Requests and quotations</Link>
+      <Link to="/account/invoices">Invoices</Link>
+      <Link to={propertyPath(hotel, 'rooms')}>Rooms at Elparaiso</Link>
+      <Link to={propertyPath(resort, 'private-stays')}>Private stays at Caanan</Link>
+    </nav>
+    {user.verified && !user.kra_pin && <p className="portal-notice">Need your KRA PIN on invoices? <Link to="/account/profile">Add it to your billing profile</Link>.</p>}
+  </>;
 }

@@ -19,32 +19,36 @@ const StaffProfile = lazy(() => import("./pages/StaffProfile"));
 const MealQuotation = lazy(() => import("./pages/MealQuotation"));
 const Business = lazy(() => import("./pages/Business"));
 const StaffCustomers = lazy(() => import("./pages/GuestRequests"));
-const Booking = lazy(() => import("./pages/StayBooking"));
+const Booking = lazy(() => import("./hospitality/Reservation"));
 const StaffLayout = lazy(() => import("./components/StaffLayout"));
 const GalleryManager = lazy(() => import("./components/GalleryManager"));
 const StaffRoomCategories = lazy(() => import("./pages/StaffRoomCategories"));
 const StaffRooms = lazy(() => import("./pages/StaffRooms"));
-import { Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { Routes, Route, useLocation } from "react-router-dom";
 
-import Navbar from "./components/Navbar";
-import Footer from "./components/Footer";
+import { Header, Footer } from "./hospitality/Frame";
+import { PropertyContext } from "./hospitality/propertyContext";
+import { currentProperty, hotel, properties } from "./hospitality/properties";
 
-import Home from "./pages/Home";
-const Rooms = lazy(() => import("./pages/Rooms"));
-const Restaurant = lazy(() => import("./pages/Restaurant"));
+import Gateway from "./hospitality/Gateway";
+const AccountRoutes = lazy(() => import("./customer/AccountRoutes"));
+const PropertyPage = lazy(() => import("./hospitality/PropertyPage"));
+const Rooms = lazy(() => import("./hospitality/Accommodation"));
+const Restaurant = lazy(() => import("./hospitality/Dining"));
 const Experiences = lazy(() => import("./pages/Experiences"));
 const About = lazy(() => import("./pages/About"));
-const Gallery = lazy(() => import("./pages/Gallery"));
-const Contact = lazy(() => import("./pages/Contact"));
+const Gallery = lazy(() => import("./hospitality/Photography"));
+const Contact = lazy(() => import("./hospitality/PropertyContact"));
 import WhatsAppButton from "./components/WhatsAppButton";
 import "./styles/premium.css";
 import "./styles/serene.css";
 import "./styles/hotel-elegance.css";
+import "./hospitality/hospitality.css";
 
 const StaffLogin = lazy(() => import("./pages/StaffLogin"));
 const StaffDashboard = lazy(() => import("./pages/StaffDashboard"));
 const StaffReservations = lazy(() => import("./pages/StaffReservations"));
-const Airbnb = lazy(() => import("./pages/PrivateStays"));
+const Airbnb = lazy(() => import("./hospitality/PrivateAccommodation"));
 const StaffAirbnb = lazy(() => import("./pages/StaffAirbnb"));
 const GuestReview = lazy(() => import("./pages/GuestReview"));
 const StaffReviews = lazy(() => import("./pages/StaffReviews"));
@@ -64,31 +68,37 @@ function NotFound() {
 }
 
 export default function App() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  const property = currentProperty(pathname, search);
+  const staff = pathname.startsWith("/staff");
+  const hotelHelp = !staff && property?.live !== false && pathname !== "/";
   const privatePage = /^\/(account|staff|booking|review)(\/|$)/.test(pathname);
   return (
+    <PropertyContext value={property || null}>
     <div className={pathname.startsWith("/staff") ? "staff-experience" : "guest-experience hotel-elegance"}>
-      {pathname === "/review" && <Helmet><meta name="referrer" content="no-referrer" /></Helmet>}
+      {(pathname === "/review" || pathname.startsWith("/account")) && <Helmet><meta name="referrer" content="no-referrer" /></Helmet>}
       {privatePage && <Helmet><meta name="robots" content="noindex, nofollow" /></Helmet>}
       <WebsiteTracker />
       <a className="skip-link" href="#page-content">Skip to content</a>
       
-      {!pathname.startsWith("/staff") && <Navbar />}
+      {!pathname.startsWith("/staff") && <Header />}
       
       <div id="page-content" tabIndex={-1}>
 
       <PageLoadBoundary key={pathname}><Suspense fallback={<p className="portal-state" role="status">Loading…</p>}>
       <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/private-stays" element={<Airbnb />} /><Route path="/events-groups" element={<Events />} /><Route path="/conferences" element={<Business />} /><Route path="/rooms" element={<Rooms />} />
+        <Route path="/" element={<Gateway />} />
+        {properties.map(({ slug }) => <Route key={slug} path={`/${slug}/:section?/:roomId?`} element={<PropertyPage />} />)}
+        <Route path="/private-stays" element={<Airbnb />} /><Route path="/events-groups" element={<Events property={hotel} />} /><Route path="/conferences" element={<Business />} /><Route path="/rooms" element={<Rooms />} />
         <Route path="/restaurant" element={<Restaurant />} />
         <Route path="/experiences" element={<Experiences />} />
         <Route path="/booking" element={<Booking />} />
         <Route path="/review" element={<GuestReview />} />
-        <Route path="/events" element={<Events />} />
+        <Route path="/events" element={<Events property={hotel} />} />
         <Route path="/conference-meals" element={<MealQuotation />} />
         <Route path="/business" element={<Business />} />
-        <Route path="/account/*" element={<Navigate to="/booking" replace />} />
+        <Route path="/account/*" element={<AccountRoutes />} />
+        <Route path="/properties" element={<Gateway />} />
         <Route path="/about" element={<About />} />
         <Route path="/staff/login" element={<StaffLogin />} />
         <Route path="/airbnb" element={<Airbnb />} />
@@ -121,9 +131,10 @@ export default function App() {
       </div>
 
       {!pathname.startsWith("/staff") && <Footer />}
-      {!pathname.startsWith("/staff") && <WhatsAppButton />}
-      <HelpChat />
+      {hotelHelp && <WhatsAppButton />}
+      {hotelHelp && <HelpChat />}
       
     </div>
+    </PropertyContext>
   );
 }

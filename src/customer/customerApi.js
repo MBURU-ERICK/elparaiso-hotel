@@ -1,25 +1,23 @@
-const BASE = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000').trim().replace(/\/+$/, '');
-let csrf = null;
+import { apiFetch } from '../config/api';
 export function safeNext(value) {
   if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//') || /[\\\r\n]/.test(value)) return '/account';
   try {
     const target = new URL(value, 'https://portal.invalid');
-    return target.origin === 'https://portal.invalid' && /^\/(booking|airbnb|account)(\/|$)/.test(target.pathname) ? target.pathname + target.search : '/account';
+    return target.origin === 'https://portal.invalid' && (/^\/(booking|airbnb|account)(\/|$)/.test(target.pathname) || /^\/(elparaiso-hotel|caanan-resort)\/reservations\/?$/.test(target.pathname)) ? target.pathname + target.search : '/account';
   } catch { return '/account'; }
 }
 export async function customerRequest(path, options = {}) {
-  const method = options.method || 'GET';
-  // Limit new deadlines to public hospitality requests; staff/account operations retain their existing behavior.
-  const publicRequest = /^\/api\/(?:content|customers\/(?:booking-options|guest-reservations|conference-packages|published-reviews))(?:\/|$)/.test(path);
+  const method = (options.method || 'GET').toUpperCase();
   const headers = { ...options.headers };
-  if (!['GET', 'HEAD'].includes(method)) {
-    const response = await fetch(`${BASE}/api/customers/auth/csrf/`, { credentials: 'include', signal: publicRequest ? AbortSignal.timeout(15000) : undefined });
+  if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) {
+    const response = await apiFetch(`/api/customers/auth/csrf/`, { credentials: 'include', signal: options.signal });
     if (!response.ok) throw new Error('Unable to prepare a secure request. Please try again.');
-    csrf = (await response.json()).csrfToken;
-    headers['X-CSRFToken'] = csrf;
+    const { csrfToken } = await response.json();
+    if (!csrfToken) throw new Error('Unable to prepare a secure request. Please try again.');
+    headers['X-CSRFToken'] = csrfToken;
     if (options.body) headers['Content-Type'] = 'application/json';
   }
-  const response = await fetch(`${BASE}${path}`, { ...options, signal: options.signal || (publicRequest ? AbortSignal.timeout(20000) : undefined), method, headers, credentials: 'include' });
+  const response = await apiFetch(`${path}`, { ...options, method, headers, credentials: 'include' });
   if (!response.ok) {
     const data = await response.json().catch(() => ({}));
     const error = new Error(typeof data.detail === 'string' ? data.detail : Object.entries(data).map(([key, value]) => `${key}: ${Array.isArray(value) ? value.join(' ') : String(value)}`).join(' · ') || `Request failed (${response.status})`);
@@ -38,11 +36,11 @@ export const customerApi = {
   packages: () => customerRequest('/api/customers/staff/packages/'),
   createPackage: data => customerRequest('/api/customers/staff/packages/', { method: 'POST', body: JSON.stringify(data) }),
   savePackage: (id, data) => customerRequest(`/api/customers/staff/packages/${id}/`, { method: 'PATCH', body: JSON.stringify(data) }),
-  me: () => customerRequest('/api/customers/auth/me/'),
+  me: signal => customerRequest('/api/customers/auth/me/', { signal }),
   auth: (action, data = {}) => post(`auth/${action}`, data),
   facilities: () => customerRequest('/api/customers/facilities/'),
-  list: (resource, page = 1, staff = false) => customerRequest(`/api/customers/${staff ? 'staff/' : ''}${resource}/?page=${page}`),
-  detail: (resource, id, staff = false) => customerRequest(`/api/customers/${staff ? 'staff/' : ''}${resource}/${id}/`),
+  list: (resource, page = 1, staff = false, signal) => customerRequest(`/api/customers/${staff ? 'staff/' : ''}${resource}/?page=${page}`, { signal }),
+  detail: (resource, id, staff = false, signal) => customerRequest(`/api/customers/${staff ? 'staff/' : ''}${resource}/${id}/`, { signal }),
   create: data => post('requests', data),
   messages: (id, page = 1, staff = false) => customerRequest(`/api/customers/${staff ? 'staff/' : ''}requests/${id}/messages/?page=${page}`),
   reply: (id, body, staff = false) => post(`${staff ? 'staff/' : ''}requests/${id}/messages`, { body }),

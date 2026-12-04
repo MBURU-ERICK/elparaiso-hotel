@@ -1,12 +1,10 @@
+import { apiFetch } from '../config/api';
 import { customerRequest } from "../customer/customerApi";
 
-const API_URL =
-  (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000').trim().replace(/\/+$/, '');
 
 async function request(path, options = {}) {
-  const response = await fetch(`${API_URL}${path}`, {
+  const response = await apiFetch(`${path}`, {
     ...options,
-    signal: options.signal || AbortSignal.timeout(15000),
     headers: {
       ...(options.body !== undefined
         ? { "Content-Type": "application/json" }
@@ -39,13 +37,14 @@ export const shortstayApi = {
   units: () =>
     request("/api/shortstays/units/"),
 
-  availability: (unitId, checkIn, checkOut) => {
+  availability: (unitId, checkIn, checkOut, facility) => {
     const params = new URLSearchParams({
       unit_id: String(unitId),
       check_in: checkIn,
       check_out: checkOut,
     });
 
+    if (facility) params.set('facility', facility);
     return request(
       `/api/shortstays/availability/?${params}`
     );

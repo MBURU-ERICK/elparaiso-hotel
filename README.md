@@ -38,7 +38,7 @@ Edit About chapter copy in `src/data/aboutStory.js`; chapter layout is in `src/s
 
 ### Technical SEO and official domain
 
-The canonical origin is `https://elparaisohotelltd.com` (without www), centralized in `src/config/site.js`. `public/sitemap.xml` lists only preferred indexable routes. Run `npm run check:seo` after a build, and `npm run check:seo:live` after an authorized deployment. Optional genuine Google/Bing verification values are documented in `.env.example`.
+The canonical origin is `https://www.elparaisohotelltd.com`, centralized in `src/config/site.js`. `public/sitemap.xml` lists only preferred indexable routes. Run `npm run check:seo` after a build, and `npm run check:seo:live` after an authorized deployment. Optional genuine Google/Bing verification values are documented in `.env.example`.
 
 **Hosting prerequisite:** production currently redirects apex to www. Public-host redirects are managed in Vercel Domains rather than application rules, so CSS and JavaScript cannot loop between opposing redirects. Reverse the hosting redirect only during an approved canonical-domain rollout. See [technical SEO audit and indexing handoff](docs/TECHNICAL-SEO.md) for evidence, safeguards, verification and owner account steps. No control of the previous `.co.ke` domain is assumed.
 

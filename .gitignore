@@ -30,3 +30,5 @@ dist-ssr
 # Portable release tools
 __pycache__/
 *.py[cod]
+
+release-screenshots/

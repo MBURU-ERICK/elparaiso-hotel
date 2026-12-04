@@ -7,7 +7,9 @@ import "./index.css";
 
 const root = document.getElementById("root");
 const application = <React.StrictMode><HelmetProvider><BrowserRouter><App /></BrowserRouter></HelmetProvider></React.StrictMode>;
-if (root.hasChildNodes()) ReactDOM.hydrateRoot(root, application);
+// Render booking with today's Nairobi date and the requested property and trip.
+const booking = /(?:^\/booking|\/reservations)\/?$/.test(window.location.pathname);
+if (root.hasChildNodes() && !booking) ReactDOM.hydrateRoot(root, application);
 else ReactDOM.createRoot(root).render(application);
 
 import "./styles/upgrade.css";

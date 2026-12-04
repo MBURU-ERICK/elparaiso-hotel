@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFile, access } from 'node:fs/promises';
-import { canonicalPaths, routeAliases, canonicalUrl, site } from '../src/config/site.js';
+import { canonicalPaths, routeAliases, canonicalUrl, site, propertySectionPaths } from '../src/config/site.js';
 const titles = new Set();
-const publicPaths = new Set([...canonicalPaths, ...Object.keys(routeAliases), '/booking', '/review']);
+const publicPaths = new Set([...canonicalPaths, ...propertySectionPaths, '/account', ...Object.keys(routeAliases), '/booking', '/review']);
 const schemasFor = html => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap(match => { const data = JSON.parse(match[1]); return data['@graph'] || [data]; });
 const attr = (tag, name) => tag.match(new RegExp(`\\b${name}="([^"]*)"`))?.[1];
 for (const route of canonicalPaths) {
@@ -20,11 +20,17 @@ for (const route of canonicalPaths) {
   assert.match(head, /name="twitter:card" content="summary_large_image"/);
   assert.equal((html.match(/<h1(?:\s|>)/g) || []).length, 1, `${route}: expected one H1`);
   assert.match(html, /<main(?:\s|>)/);
-  assert.ok(!html.includes('https://www.elparaisohotelltd.com'), `${route}: stale www URL`);
+  assert.ok(!html.includes('https://elparaisohotelltd.com'), `${route}: stale apex URL`);
   const schemas = schemasFor(html);
   assert.equal((html.match(/<script type="application\/ld\+json">/g) || []).length, 1, `${route}: duplicate structured data`);
-  assert.ok(schemas.some(s => s['@type'] === 'Hotel' && s['@id'] === `${site.origin}/#hotel`));
-  assert.ok(schemas.some(s => s['@type'] === 'WebSite' && s.url === `${site.origin}/`));
+  if (route.startsWith('/caanan-resort') || route === '/private-stays') {
+    assert.ok(!schemas.some(s => s['@type'] === 'Hotel' || s.address || s.telephone), 'Resort must not inherit Elparaiso Hotel details');
+    assert.ok(head.includes('/images/editorial/caanan-social.png'));
+    assert.ok(schemas.some(s => s['@type'] === 'Resort' && s.name === 'Caanan Resort'));
+  } else {
+    assert.ok(schemas.some(s => s['@type'] === 'Hotel' && s['@id'] === `${site.origin}/#hotel`));
+    assert.ok(schemas.some(s => s['@type'] === 'WebSite' && s.url === `${site.origin}/`));
+  }
   assert.ok(!schemas.some(s => s.aggregateRating || s.review), 'No fabricated ratings or reviews');
   if (route !== '/') assert.ok(schemas.some(s => s['@type'] === 'BreadcrumbList'));
   for (const match of html.matchAll(/<a\b[^>]*href="([^" ]*)"/g)) {
@@ -47,13 +53,36 @@ for (const [alias, preferred] of Object.entries(routeAliases)) {
   const html = await readFile(`dist${alias}/index.html`, 'utf8');
   assert.ok(html.includes(`rel="canonical" href="${canonicalUrl(preferred)}"`));
 }
+for (const route of propertySectionPaths) {
+  const html = await readFile(`dist${route}/index.html`, 'utf8');
+  assert.equal((html.match(/<h1(?:\s|>)/g) || []).length, 1, `${route}: expected one H1`);
+  assert.match(html, route.startsWith('/caanan-') ? /Caanan Resort/ : /Elparaiso Hotel/);
+}
+const hotelOverview = await readFile('dist/elparaiso-hotel/index.html', 'utf8');
+const resortOverview = await readFile('dist/caanan-resort/index.html', 'utf8');
+const mainContent = html => html.match(/<main(?:\s|>)[\s\S]*?<\/main>/)?.[0] || '';
+for (const section of ['rooms', 'conference', 'restaurant', 'bar-lounge']) {
+  assert.ok(mainContent(hotelOverview).includes(`href="/elparaiso-hotel/${section}"`));
+}
+for (const section of ['private-stays', 'garden', 'kids-zone', 'conference', 'restaurant']) {
+  assert.ok(mainContent(resortOverview).includes(`href="/caanan-resort/${section}"`));
+}
+assert.doesNotMatch(mainContent(hotelOverview), /garden|kids zone|private stays|airbnb/i);
+assert.doesNotMatch(mainContent(resortOverview), /hotel room|bar &amp; lounge|elparaiso-hotel\/rooms/i);
+const gateway = await readFile('dist/index.html', 'utf8');
+const opening = gateway.match(/<section[^>]*id="properties"[\s\S]*?<\/section>/)?.[0];
+assert.ok(opening, 'The gateway opens with the destination directory');
+for (const property of ['/elparaiso-hotel', '/caanan-resort']) {
+  assert.ok(opening.includes(`href="${property}"`), `Missing first-screen link to ${property}`);
+}
+assert.ok(gateway.indexOf('id="properties"') < gateway.indexOf('id="reserve"'), 'Booking follows destination discovery');
 const sitemap = await readFile('dist/sitemap.xml', 'utf8');
 assert.deepEqual([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1]).sort(), canonicalPaths.map(canonicalUrl).sort());
-assert.match(await readFile('dist/robots.txt', 'utf8'), /Sitemap: https:\/\/elparaisohotelltd.com\/sitemap.xml/);
+assert.match(await readFile('dist/robots.txt', 'utf8'), /Sitemap: https:\/\/www\.elparaisohotelltd.com\/sitemap.xml/);
 const restaurant = schemasFor(await readFile('dist/restaurant/index.html', 'utf8'));
 assert.ok(restaurant.some(s => s['@type'] === 'Restaurant'));
 const booking = await readFile('dist/booking/index.html', 'utf8');
-assert.match(booking, /When can we welcome you/);
+assert.match(booking, /Request your stay/);
 assert.match(booking, /noindex, nofollow/);
 assert.ok(booking.includes(`href="${canonicalUrl('/booking')}"`));
 const missing = await readFile('dist/404.html', 'utf8');

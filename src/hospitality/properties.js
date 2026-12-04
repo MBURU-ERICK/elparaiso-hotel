@@ -1,0 +1,107 @@
+import { propertyLocations } from '../config/propertyLocations.js';
+import { site } from '../config/site.js';
+import { hotelContacts } from '../data/contacts.js';
+
+const editorial = '/images/editorial';
+
+export const hotelPhoto = {
+  src: `${editorial}/hotel-1200.webp`,
+  srcSet: `${editorial}/hotel-640.webp 640w, ${editorial}/hotel-1200.webp 1200w, ${editorial}/hotel-1800.webp 1800w`,
+  width: 1800,
+  height: 1200,
+  alt: 'A made-up guest bed at Elparaiso Hotel',
+};
+
+export const diningPhoto = {
+  src: `${editorial}/dining-1200.webp`,
+  srcSet: `${editorial}/dining-640.webp 640w, ${editorial}/dining-1200.webp 1200w`,
+  width: 1200,
+  height: 800,
+  alt: 'A table set for a meal at Elparaiso Hotel',
+};
+
+export const properties = [
+  {
+    slug: 'elparaiso-hotel',
+    routePrefix: '/elparaiso-hotel',
+    ...propertyLocations['elparaiso-hotel'],
+    contacts: { email: site.email, phone: hotelContacts.find(contact => contact.label === 'Office') },
+    name: 'Elparaiso Hotel',
+    shortName: 'Elparaiso',
+    kind: 'Hotel',
+    location: 'Rumuruti, Laikipia',
+    introduction: 'Hotel rooms, a conference hall, a restaurant, and a bar and lounge in Rumuruti.',
+    image: hotelPhoto,
+    logo: '/images/editorial/logo-320.webp',
+    accent: '#253d32',
+    facilityCode: 'elparaiso-hotel',
+    currency: 'KES',
+    bookingLabel: 'Book a Room',
+    features: ['hotel_rooms', 'conference', 'restaurant', 'bar', 'lounge'],
+    sections: [['Rooms', 'rooms'], ['Conference Hall', 'conference'], ['Restaurant', 'restaurant'], ['Bar & Lounge', 'bar-lounge'], ['Gallery', 'gallery'], ['Contact', 'contact'], ['Reservations', 'reservations']],
+    live: true,
+  },
+  {
+    slug: 'caanan-resort',
+    routePrefix: '/caanan-resort',
+    ...propertyLocations['caanan-resort'],
+    contacts: { enquiry: '/caanan-resort/contact' },
+    name: 'Caanan Resort',
+    shortName: 'Caanan',
+    kind: 'Resort',
+    accent: '#405741',
+    currency: 'KES',
+    facilityCode: 'caanan-resort',
+    bookingLabel: 'Book a Private Stay',
+    introduction: 'Explore private stays, the garden and kids zone, the restaurant and conference facilities.',
+    features: ['private_stays', 'conference', 'restaurant', 'garden', 'kids_zone'],
+    sections: [['Airbnb & Private Stays', 'private-stays'], ['Garden', 'garden'], ['Kids Zone', 'kids-zone'], ['Conference', 'conference'], ['Restaurant', 'restaurant'], ['Gallery', 'gallery'], ['Contact', 'contact'], ['Reservations', 'reservations']],
+    live: false,
+  },
+];
+
+export const hotel = properties[0];
+export const resort = properties[1];
+export const propertyPath = (property, section = '') => `${property.routePrefix}${section ? `/${section}` : ''}`;
+export const findProperty = slug => properties.find(property => property.slug === slug);
+
+export function bookingPath(property, search = '') {
+  const source = new URLSearchParams(search);
+  const preserved = new URLSearchParams({ property: property.slug });
+  for (const key of ['check_in', 'check_out', 'adults', 'children']) {
+    if (source.has(key)) preserved.set(key, source.get(key));
+  }
+  return `${propertyPath(property, "reservations")}?${preserved}`;
+}
+
+export function matchingHotelFacility(facilities) {
+  return facilities.find(facility =>
+    ['hotel', 'mixed'].includes(facility.facility_type) &&
+    ['elparaiso', 'elparaisohotel', 'elparaisohotelandrestaurant', 'elparaisohotelrestaurant'].includes(
+      facility.name?.toLowerCase().replace(/[^a-z]/g, ''),
+    ),
+  );
+}
+
+export function currentProperty(pathname, search) {
+  const section = pathname.split('/')[1];
+  const scoped = findProperty(section);
+  if (scoped) return scoped;
+  if (['private-stays', 'airbnb'].includes(section)) return resort;
+  if (['rooms', 'restaurant', 'conferences', 'business', 'experiences', 'events', 'events-groups', 'conference-meals'].includes(section)) return hotel;
+  if (section === 'booking') {
+    const params = new URLSearchParams(search);
+    return findProperty(params.get('property')) || (params.get('service') === 'airbnb' ? resort : hotel);
+  }
+}
+
+export function facilityQuery(path, property) {
+  if (!property?.facilityCode) return path;
+  return `${path}${path.includes('?') ? '&' : '?'}facility=${encodeURIComponent(property.facilityCode)}`;
+}
+
+export function supportsSection(property, section) {
+  const aliases = { stay: 'rooms', dining: 'restaurant', conferencing: 'conference', 'restaurant/menu': 'restaurant' };
+  if (['events', 'facilities', 'experiences'].includes(section)) return property?.slug === 'elparaiso-hotel';
+  return Boolean(property?.sections.some(([, key]) => key === (aliases[section] || section)));
+}

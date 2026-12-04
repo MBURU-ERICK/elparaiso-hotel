@@ -87,7 +87,7 @@ Confirmed on-site contact record:
 
 - Official website: `https://elparaisohotelltd.com/`.
 - Location: Rumuruti, Laikipia County, Kenya.
-- Office: `+254708231994` (`0708 231 994`).
+- Office: `+254185888500` (`0185888500`).
 - Director: `+254724502872` (`0724 502 872`).
 - Email: `elparaisohotelltd@gmail.com`.
 

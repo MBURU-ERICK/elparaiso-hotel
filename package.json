@@ -6,9 +6,10 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build && node scripts/prerender.mjs && node scripts/check-build-assets.mjs",
+    "build:staging": "vite build --mode staging && node scripts/prerender.mjs --staging && node scripts/check-build-assets.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "node tests/gallery.test.mjs && node --test tests/stayDates.test.mjs tests/seo.test.mjs tests/release.test.mjs tests/frontendOptimization.test.mjs",
+    "test": "node tests/gallery.test.mjs && node --test tests/stayDates.test.mjs tests/seo.test.mjs tests/release.test.mjs tests/frontendOptimization.test.mjs tests/hospitality.test.mjs",
     "check:seo": "node scripts/check-public-pages.mjs",
     "check:seo:live": "node scripts/check-live-seo.mjs",
     "check:assets": "node scripts/check-build-assets.mjs"

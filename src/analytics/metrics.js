@@ -1,6 +1,6 @@
 import { analyticsPath, allowsAnalytics } from './privacy';
 export { analyticsPath, allowsAnalytics } from './privacy';
-const base = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000').trim().replace(/\/+$/, '');
+import { apiOrigin as base } from '../config/api';
 export function reportMetric(path, metric, value = 0) {
   if (!path || !analyticsPath(window.location.pathname) || import.meta.env.VITE_WEBSITE_ANALYTICS_ENABLED === 'false' || !allowsAnalytics(window)) return;
   // No credentials, URL queries, referrer, guest details or persistent identifiers.

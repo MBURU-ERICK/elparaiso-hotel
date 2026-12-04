@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ExternalLink, Pause, Play, X, ZoomIn, ZoomOut } from 'lucide-react';
 import '../styles/gallery-journal.css';
 
-export default function GalleryLightbox({ images, initialIndex = 0, onClose }) {
+export default function GalleryLightbox({ images, initialIndex = 0, onClose, propertyName = "Elparaiso Hotel" }) {
   const dialog = useRef(null);
   const titleId = useId();
   const touch = useRef(null);
@@ -38,7 +38,7 @@ export default function GalleryLightbox({ images, initialIndex = 0, onClose }) {
     }
   }}>
     <div className="gallery-viewer-shell">
-      <header className="gallery-viewer-toolbar"><span className="gallery-viewer-brand">ELPARAISO <span>/ THE PHOTO JOURNAL</span></span><div>
+      <header className="gallery-viewer-toolbar"><span className="gallery-viewer-brand">{propertyName} <span>/ THE PHOTO JOURNAL</span></span><div>
         {images.length > 1 && <button type="button" aria-label={playing ? 'Pause slideshow' : 'Play slideshow'} aria-pressed={playing} onClick={() => { setZoomed(false); setPlaying(old => !old); }}>{playing ? <Pause size={20} /> : <Play size={20} />}</button>}
         <button type="button" aria-label={zoomed ? 'Fit photograph to screen' : 'Zoom photograph'} aria-pressed={zoomed} onClick={() => { setZoomed(old => !old); setPlaying(false); }}>{zoomed ? <ZoomOut size={20} /> : <ZoomIn size={20} />}</button>
         <a href={image.image_url} target="_blank" rel="noopener noreferrer" aria-label="Open original photograph in a new tab"><ExternalLink size={19} /></a>
@@ -46,7 +46,7 @@ export default function GalleryLightbox({ images, initialIndex = 0, onClose }) {
       </div></header>
       <div className="gallery-viewer-main">
         {images.length > 1 && <button className="gallery-viewer-prev" type="button" aria-label="Previous photograph" onClick={() => select(index - 1)}><ArrowLeft size={23} /></button>}
-        <div ref={stage} tabIndex={zoomed ? 0 : undefined} aria-label={zoomed ? 'Zoomed photograph; scroll to explore' : undefined} className={`gallery-viewer-stage${zoomed ? ' is-zoomed' : ''}`} onTouchStart={e => { if (!zoomed) touch.current = [e.touches[0].clientX, e.touches[0].clientY]; }} onTouchEnd={e => {
+        <div ref={stage} tabIndex={zoomed ? 0 : undefined} aria-label={zoomed ? 'Zoomed photograph; scroll to explore' : undefined} className={`gallery-viewer-stage${zoomed ? ' is-zoomed' : ''}`} onTouchStart={e => { if (!zoomed) touch.current = [e.touches[0].clientX, e.touches[0].clientY]; }} onTouchCancel={() => { touch.current = null; }} onTouchEnd={e => {
           if (!touch.current || zoomed) return;
           const [x, y] = touch.current; touch.current = null;
           const dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y;

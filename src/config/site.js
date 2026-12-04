@@ -1,13 +1,20 @@
+import { propertyLocations } from './propertyLocations.js';
+
 // Public business identity only. Do not add unverified ratings, hours or coordinates.
 export const site = {
-  origin: 'https://elparaisohotelltd.com',
+  origin: 'https://www.elparaisohotelltd.com',
   name: 'Elparaiso Hotel',
   alternateName: 'Elparaiso Hotel & Restaurant',
   email: 'elparaisohotelltd@gmail.com',
   address: { '@type': 'PostalAddress', addressLocality: 'Rumuruti', addressRegion: 'Laikipia County', addressCountry: 'KE' },
-  map: 'https://www.google.com/maps/search/?api=1&query=Elparaiso+Hotel+Rumuruti+Kenya',
+  map: propertyLocations['elparaiso-hotel'].map,
 };
-export const canonicalPaths = ['/', '/rooms', '/private-stays', '/restaurant', '/experiences', '/events-groups', '/conferences', '/about', '/contact', '/gallery', '/conference-meals'];
+export const canonicalPaths = ['/', '/rooms', '/private-stays', '/restaurant', '/experiences', '/events-groups', '/conferences', '/about', '/contact', '/gallery', '/conference-meals', '/elparaiso-hotel', '/caanan-resort', '/elparaiso-hotel/conference', '/elparaiso-hotel/restaurant/menu', '/elparaiso-hotel/bar-lounge', '/caanan-resort/garden', '/caanan-resort/kids-zone', '/caanan-resort/conference', '/caanan-resort/restaurant', '/caanan-resort/restaurant/menu', '/caanan-resort/gallery', '/caanan-resort/contact'];
+export const propertySectionPaths = [
+  ...['stay', 'rooms', 'dining', 'restaurant', 'restaurant/menu', 'bar-lounge', 'conference', 'facilities', 'experiences', 'events', 'conferencing', 'gallery', 'contact', 'reservations'].map(section => `/elparaiso-hotel/${section}`),
+  ...['private-stays', 'garden', 'kids-zone', 'conference', 'restaurant', 'restaurant/menu', 'gallery', 'reservations', 'contact'].map(section => `/caanan-resort/${section}`),
+  '/properties',
+];
 export const routeAliases = { '/airbnb': '/private-stays', '/events': '/events-groups', '/business': '/conferences' };
 export function canonicalUrl(path = '/') {
   const clean = path.split(/[?#]/)[0].replace(/\/+$/, '') || '/';

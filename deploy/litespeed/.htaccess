@@ -1,0 +1,45 @@
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+# Django runs on its own origin. Preserve real API errors on this static vhost.
+RewriteRule ^(?:api|admin|media)(?:/|$) - [L]
+RewriteCond %{HTTP_HOST} ^elparaisohotelltd\.com$ [NC]
+RewriteRule ^ https://www.elparaisohotelltd.com%{REQUEST_URI} [R=301,L,NE]
+RewriteCond %{HTTP_HOST} ^www\.elparaisohotelltd\.com$ [NC]
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://www.elparaisohotelltd.com%{REQUEST_URI} [R=301,L,NE]
+
+RewriteRule ^airbnb/?$ /private-stays [R=301,L]
+RewriteRule ^business/?$ /conferences [R=301,L]
+RewriteRule ^events/?$ /events-groups [R=301,L]
+
+RewriteCond %{DOCUMENT_ROOT}/$1/index.html -f
+RewriteRule ^(.+?)/?$ $1/index.html [L]
+RewriteRule ^(?:account|staff)(?:/.*)?$ app.html [L]
+RewriteRule ^review/?$ app.html [L]
+RewriteRule ^(?:elparaiso-hotel/(?:stay|rooms)|caanan-resort/private-stays)/[^/]+/?$ app.html [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+Header always set X-Content-Type-Options "nosniff"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+Header always set X-Frame-Options "DENY"
+Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self'; connect-src 'self' https://api.elparaisohotelltd.com https://staging-api.elparaisohotelltd.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+<FilesMatch "\.html$">
+Header always set Cache-Control "no-cache"
+</FilesMatch>
+<FilesMatch "^app\.html$">
+Header always set Cache-Control "private, no-store"
+Header always set X-Robots-Tag "noindex, nofollow"
+</FilesMatch>
+<FilesMatch "-[A-Za-z0-9_-]{8}\.(?:js|css)$">
+Header set Cache-Control "public, max-age=31536000, immutable"
+</FilesMatch>
+</IfModule>
+
+<IfModule mod_deflate.c>
+AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json image/svg+xml
+</IfModule>

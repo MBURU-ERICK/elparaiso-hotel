@@ -1,0 +1,11 @@
+{
+ "page": null,
+ "url": "http://127.0.0.1:5174/elparaiso-hotel",
+ "root": null,
+ "kind": "place",
+ "category": "Hotel rooms and conferences",
+ "primary": "Book a room",
+ "rounds": 3,
+ "start": "2026-12-03T23:39:13.352Z",
+ "by": "gate.mjs --start"
+}

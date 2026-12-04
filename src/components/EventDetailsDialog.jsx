@@ -2,7 +2,7 @@ import { useEffect, useId, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { X } from 'lucide-react';
 
-export default function EventDetailsDialog({ event, onDismiss }) {
+export default function EventDetailsDialog({ event, onDismiss, bookingPath = '/booking?service=event' }) {
   const dialog = useRef(null);
   const titleId = useId();
   useEffect(() => {
@@ -22,7 +22,7 @@ export default function EventDetailsDialog({ event, onDismiss }) {
       <div className="event-dialog-copy"><span className="eyebrow">{event.type_name}</span><h2 id={titleId}>{event.title}</h2>
         {event.start_date && <p><time dateTime={event.start_date}>{event.start_date}</time>{event.end_date && event.end_date !== event.start_date && <> — <time dateTime={event.end_date}>{event.end_date}</time></>}</p>}
         <p className="event-full-description">{event.description}</p>
-        <Link className="portal-button" to={`/booking?service=event&event=${event.id}`}>Book this event →</Link>
+        <Link className="portal-button" to={`${bookingPath}&event=${event.id}`}>Book this event →</Link>
         {event.image && <a className="text-link" href={event.image} target="_blank" rel="noopener noreferrer">Open full image in a new tab ↗</a>}
       </div>
     </div>

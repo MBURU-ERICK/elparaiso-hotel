@@ -4,7 +4,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 import { MemoryRouter, Routes, Route, Outlet } from 'react-router-dom';
-import { todayInNairobi } from '../src/utils/stayDates.js';
+import { nextStayDate, todayInNairobi } from '../src/utils/stayDates.js';
 import { hotelFacilities, defaultHotelFacility } from '../src/utils/hotelFacilities.js';
 import { validateRoomPhotos } from '../src/utils/roomPhotos.js';
 import { estimateBooking } from '../src/utils/bookingQuote.js';
@@ -124,6 +124,7 @@ test('customer redirect destinations stay within portal and booking routes', () 
   for (const value of ['https://evil.test', '//evil.test', '/account/../../outside', '/staff/dashboard', 'javascript:alert(1)', '/account\\evil']) assert.equal(safeNext(value), '/account');
   assert.equal(safeNext('/booking?room=2'), '/booking?room=2');
   assert.equal(safeNext('/account/requests/new'), '/account/requests/new');
+  assert.equal(safeNext('/caanan-resort/reservations?adults=2'), '/caanan-resort/reservations?adults=2');
 });
 test('unverified customers cannot see protected service forms', () => {
   const html = portalRender(Gate, { children: React.createElement('div', {}, 'private booking') }, { email: 'alice@example.test', verified: false });
@@ -285,7 +286,7 @@ test('event form prevents past dates while keeping dates optional', () => {
   const form = React.createElement(StaffContent, { kind: 'events' });
   const app = React.createElement(MemoryRouter, null,
     React.createElement(Routes, null,
-      React.createElement(Route, { element: React.createElement(Outlet, { context: { user: { is_superuser: true } } }) },
+      React.createElement(Route, { element: React.createElement(Outlet, { context: { user: { is_superuser: true, facilities: [] } } }) },
         React.createElement(Route, { index: true, element: form }))));
   const html = renderToStaticMarkup(app);
   for (const name of ['start_date', 'end_date']) {
@@ -346,14 +347,14 @@ test('linked reservation cards use one traceable reference and the unified booki
   const html = renderToStaticMarkup(React.createElement(MemoryRouter, null, React.createElement(ReservationCard, { booking, airbnb: true }, React.createElement('button', null, 'Cancel standalone reservation'))));
   assert.match(html, /ELP-PVT-UNIQUE/);
   assert.match(html, /staff\/guest-reservations\?request=42/);
-  assert.match(html, /Manage website booking/);
+  assert.match(html, /Reply &amp; manage guest reservation/);
   assert.doesNotMatch(html, /Cancel standalone reservation/);
 });
 
 test('embedded event request uses the existing form with an event preset and section heading', () => {
   const html = renderToStaticMarkup(React.createElement(MemoryRouter, { initialEntries: ['/events-groups'] }, React.createElement(GuestBooking, { initialService: 'event', embedded: true })));
   assert.match(html, /<section class="section booking-page"/);
-  assert.match(html, /<h2>Let’s plan your visit/);
+  assert.match(html, /<h2>Plan an event/);
   assert.match(html, /option value="event" selected/);
   assert.match(html, /name="event_name"/);
   assert.doesNotMatch(html, /<main/);
@@ -368,12 +369,24 @@ test('embedded conference enquiry starts in organisation mode without changing t
 
 test('stay wizard preserves search parameters and labels the request flow honestly', () => {
   const html = portalRender(StayBooking, {}, undefined, '/booking?check_in=2027-01-02&check_out=2027-01-04&adults=3&children=1&rooms=2');
-  assert.match(html, /Your Perfect Stay Begins Here/);
+  assert.match(html, /Request your stay/);
   assert.match(html, /aria-label="Booking progress"/);
   assert.match(html, /value="2027-01-02"/);
   assert.match(html, /value="2027-01-04"/);
   assert.match(html, /Child arrangements and preferred room counts are requests/);
   assert.doesNotMatch(html, /Your booking is confirmed!/);
+});
+test('gateway availability opens room selection only for a matching valid trip', () => {
+  const arrival = nextStayDate(todayInNairobi());
+  const departure = nextStayDate(arrival);
+  const search = { arrival, departure, availability: [] };
+  const url = `/booking?check_in=${arrival}&check_out=${departure}&adults=2`;
+  const matching = portalRender(StayBooking, { initialSearch: search }, undefined, url);
+  assert.match(matching, /aria-current="step"[^>]*><span>2<\/span><strong>Accommodation/);
+  const stale = portalRender(StayBooking, { initialSearch: { ...search, arrival: departure } }, undefined, url);
+  assert.match(stale, /When can we welcome you/);
+  const unavailable = portalRender(StayBooking, { initialSearch: { arrival, departure } }, undefined, url);
+  assert.match(unavailable, /Live availability could not be checked/);
 });
 test('conference query keeps the existing conference form instead of the stay wizard', () => {
   const html = portalRender(StayBooking, {}, undefined, '/booking?service=conference');
@@ -468,7 +481,7 @@ test('private stay photographs normalize both API formats without repeating imag
   assert.equal(url.searchParams.get('facility'), '3');
   assert.equal(url.searchParams.get('service'), 'airbnb');
   assert.equal(new URL(unitBookingUrl({ id: 8, max_guests: 1 }), 'https://hotel.test').searchParams.get('adults'), '1');
-  assert.equal(privateStayMap, 'https://maps.app.goo.gl/vsrm5SShh67vWCde9');
+  assert.equal(privateStayMap, 'https://maps.app.goo.gl/fuHdjgeqCpJpvmfF9');
 });
 test('private stay cards show actual room details, clickable photography and room-specific enquiries', () => {
   const unit = { id: 7, facility: 3, property_name: 'Private grounds', name: 'Garden studio', max_guests: 2, bedrooms: 0, bathrooms: 1, nightly_rate: '6500', description: 'Your own little hideaway.', amenities: ['Wi-Fi', 'Kitchen'], images: ['/one.jpg', '/two.jpg'] };
@@ -529,4 +542,24 @@ test('facility editor keeps accommodation selection independent of conference av
   assert.match(html, /Existing bookings and records are retained/);
   assert.match(html, /Save facility changes/);
   assert.match(html, /<fieldset/);
+});
+
+test('private availability requests preserve unit and property and use a read-only call', async () => {
+  const { shortstayApi } = await server.ssrLoadModule('/src/services/shortstayApi.js');
+  const original = globalThis.fetch;
+  try {
+    globalThis.fetch = async (url, options) => {
+      const target = new URL(url);
+      assert.equal(target.pathname, '/api/shortstays/availability/');
+      assert.equal(target.searchParams.get('unit_id'), '22');
+      assert.equal(target.searchParams.get('facility'), 'caanan-resort');
+      assert.equal(target.searchParams.get('check_in'), '2027-02-03');
+      assert.equal(target.searchParams.get('check_out'), '2027-02-04');
+      assert.ok(!options.method || options.method === 'GET');
+      return Response.json({ available: false });
+    };
+    assert.deepEqual(await shortstayApi.availability(22, '2027-02-03', '2027-02-04', 'caanan-resort'), { available: false });
+  } finally {
+    globalThis.fetch = original;
+  }
 });

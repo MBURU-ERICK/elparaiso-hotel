@@ -65,3 +65,15 @@ test('hosting publishes the complete dist output and revalidates HTML while cach
   assert.ok(config.headers.find(rule => rule.source === '/(.*)').headers.some(header => header.key === 'Cache-Control' && header.value.includes('must-revalidate')));
   assert.ok(config.headers.find(rule => rule.source === '/assets/:path*').headers.some(header => header.key === 'Cache-Control' && header.value.includes('immutable')));
 });
+
+test('API media references resolve securely and cancellation aborts the deadline signal', async () => {
+  const { apiMediaUrl, productionApiOrigin, requestSignal } = await import('../src/config/api.js');
+  assert.equal(apiMediaUrl('/api/gallery/files/1/full/'), `${productionApiOrigin}/api/gallery/files/1/full/`);
+  for (const unsafe of ['http://insecure.example/photo', 'javascript:alert(1)', 'https://user:pass@example.test/image']) {
+    assert.equal(apiMediaUrl(unsafe), '');
+  }
+  const controller = new AbortController();
+  const signal = requestSignal(controller.signal);
+  controller.abort();
+  assert.ok(signal.aborted);
+});
