@@ -1,3 +1,4 @@
+import { ReviewSection } from '../reviews/ReviewJournal';
 import { useState } from 'react';
 import { ArrowUpRight, MapPin } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -139,6 +140,7 @@ export default function PropertyOverview({ property }) {
     })}
     <PhotoJournal key={property.slug} property={property} photos={preview}
       loading={gallery.loading} error={gallery.error} retry={gallery.retry} />
+    <ReviewSection property={property} title={isHotel ? "After the welcome" : "Days remembered at Caanan"} />
     <Arrival property={property} />
     <BookingWidget property={property} />
     <section className={`story-invitation${closePhoto ? ' story-has-photo' : ''}`}>

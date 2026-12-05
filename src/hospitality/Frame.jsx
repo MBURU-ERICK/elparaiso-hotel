@@ -6,7 +6,7 @@ import Directions from './Directions';
 import { bookingPath, hotel, properties, propertyPath, resort } from './properties';
 import { useProperty } from './propertyContext';
 
-const globalLinks = [['Stay', '/#reserve'], ['Dining', '/restaurant'], ['Conferences', '/conferences'], ['Experiences', '/experiences']];
+const globalLinks = [['Stay', '/#reserve'], ['Dining', '/restaurant'], ['Conferences', '/conferences'], ['Experiences', '/experiences'], ['Reviews', '/reviews']];
 
 export function EditorialImage({ image, priority = false, sizes = '100vw', className, onError }) {
   return <HospitalityImage className={className} src={image.src} fallbackSrc={image.fallbackSrc} srcSet={image.srcSet} mobileSrcSet={image.mobileSrcSet} sizes={sizes}
@@ -115,7 +115,7 @@ export function Footer() {
       <div className="hr-footer-top">
         <div><Logo property={property} /><p>{property?.name || "Elparaiso Hotel & Caanan Resort"}</p></div>
         <nav aria-label="Properties"><h2>Properties</h2>{properties.map(item => <Link key={item.slug} to={propertyPath(item)} aria-current={property === item ? 'page' : undefined}>{item.name}</Link>)}<Link to="/">Hospitality home</Link></nav>
-        <nav aria-label="Plan a visit"><h2>Plan a visit</h2><Link to={property ? bookingPath(property, search) : "/#reserve"}>{property?.bookingLabel || "Reserve"}</Link>{property === resort && <Link to={propertyPath(resort, "gallery")}>Resort gallery</Link>}{property !== resort && <><Link to={property ? propertyPath(property, "experiences") : "/experiences"}>Experiences</Link><Link to={property ? propertyPath(property, "gallery") : "/gallery"}>Elparaiso gallery</Link></>}</nav>
+        <nav aria-label="Plan a visit"><h2>Plan a visit</h2><Link to={property ? propertyPath(property, "reviews") : "/reviews"}>Guest reviews</Link><Link to={property ? bookingPath(property, search) : "/#reserve"}>{property?.bookingLabel || "Reserve"}</Link>{property === resort && <Link to={propertyPath(resort, "gallery")}>Resort gallery</Link>}{property !== resort && <><Link to={property ? propertyPath(property, "experiences") : "/experiences"}>Experiences</Link><Link to={property ? propertyPath(property, "gallery") : "/gallery"}>Elparaiso gallery</Link></>}</nav>
         <div className="hr-footer-locations">{locations.map(item => <section key={item.slug}>
           <h2>Visit {item.shortName}</h2><address>{item.address}</address>
           <Directions property={item} />

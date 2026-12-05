@@ -9,7 +9,7 @@ export const site = {
   address: { '@type': 'PostalAddress', addressLocality: 'Rumuruti', addressRegion: 'Laikipia County', addressCountry: 'KE' },
   map: propertyLocations['elparaiso-hotel'].map,
 };
-export const canonicalPaths = ['/', '/rooms', '/private-stays', '/restaurant', '/experiences', '/events-groups', '/conferences', '/about', '/contact', '/gallery', '/conference-meals', '/elparaiso-hotel', '/caanan-resort', '/elparaiso-hotel/conference', '/elparaiso-hotel/restaurant/menu', '/elparaiso-hotel/bar-lounge', '/caanan-resort/garden', '/caanan-resort/kids-zone', '/caanan-resort/conference', '/caanan-resort/restaurant', '/caanan-resort/restaurant/menu', '/caanan-resort/gallery', '/caanan-resort/contact'];
+export const canonicalPaths = ['/', '/reviews', '/elparaiso-hotel/reviews', '/caanan-resort/reviews', '/rooms', '/private-stays', '/restaurant', '/experiences', '/events-groups', '/conferences', '/about', '/contact', '/gallery', '/conference-meals', '/elparaiso-hotel', '/caanan-resort', '/elparaiso-hotel/conference', '/elparaiso-hotel/restaurant/menu', '/elparaiso-hotel/bar-lounge', '/caanan-resort/garden', '/caanan-resort/kids-zone', '/caanan-resort/conference', '/caanan-resort/restaurant', '/caanan-resort/restaurant/menu', '/caanan-resort/gallery', '/caanan-resort/contact'];
 export const propertySectionPaths = [
   ...['stay', 'rooms', 'dining', 'restaurant', 'restaurant/menu', 'bar-lounge', 'conference', 'facilities', 'experiences', 'events', 'conferencing', 'gallery', 'contact', 'reservations'].map(section => `/elparaiso-hotel/${section}`),
   ...['private-stays', 'garden', 'kids-zone', 'conference', 'restaurant', 'restaurant/menu', 'gallery', 'reservations', 'contact'].map(section => `/caanan-resort/${section}`),

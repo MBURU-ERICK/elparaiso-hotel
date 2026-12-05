@@ -1,6 +1,18 @@
 {
   "rewrites": [
     {
+      "source": "/reviews",
+      "destination": "/reviews/index.html"
+    },
+    {
+      "source": "/elparaiso-hotel/reviews",
+      "destination": "/elparaiso-hotel/reviews/index.html"
+    },
+    {
+      "source": "/caanan-resort/reviews",
+      "destination": "/caanan-resort/reviews/index.html"
+    },
+    {
       "source": "/elparaiso-hotel/conference",
       "destination": "/elparaiso-hotel/conference/index.html"
     },

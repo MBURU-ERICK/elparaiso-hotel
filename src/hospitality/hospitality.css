@@ -848,3 +848,7 @@
 .hr-service > .hr-section { min-height: max(28rem, 60svh); }
 .hr-service-photo-frame { aspect-ratio: 4 / 3; overflow: clip; border-radius: 10px; background: var(--hr-sand); }
 .hr-service-photo-frame img { width: 100%; height: 100%; }
+@media (min-width: 1211px) and (max-width: 1350px) {
+  .hr-header--resort .hr-desktop-links { gap: .5rem; }
+  .hr-header--resort .hr-header-actions { gap: .55rem; }
+}

@@ -50,6 +50,7 @@ const StaffDashboard = lazy(() => import("./pages/StaffDashboard"));
 const StaffReservations = lazy(() => import("./pages/StaffReservations"));
 const Airbnb = lazy(() => import("./hospitality/PrivateAccommodation"));
 const StaffAirbnb = lazy(() => import("./pages/StaffAirbnb"));
+const ReviewJournal = lazy(() => import('./reviews/ReviewJournal'));
 const GuestReview = lazy(() => import("./pages/GuestReview"));
 const StaffReviews = lazy(() => import("./pages/StaffReviews"));
 const StaffAirbnbRooms = lazy(() => import("./pages/StaffAirbnbRooms"));
@@ -95,6 +96,7 @@ export default function App() {
         <Route path="/experiences" element={<Experiences />} />
         <Route path="/booking" element={<Booking />} />
         <Route path="/review" element={<GuestReview />} />
+        <Route path="/reviews" element={<ReviewJournal />} />
         <Route path="/events" element={<Events property={hotel} />} />
         <Route path="/conference-meals" element={<MealQuotation />} />
         <Route path="/business" element={<Business />} />

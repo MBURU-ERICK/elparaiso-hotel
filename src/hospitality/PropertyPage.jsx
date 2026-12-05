@@ -7,6 +7,7 @@ import { supportsSection } from './properties';
 import { useProperty } from './propertyContext';
 
 const Accommodation = lazy(() => import('./Accommodation'));
+const ReviewJournal = lazy(() => import('../reviews/ReviewJournal'));
 const Gallery = lazy(() => import('./Photography'));
 const Contact = lazy(() => import('./PropertyContact'));
 const Experiences = lazy(() => import('../pages/Experiences'));
@@ -28,6 +29,7 @@ const pages = {
   conference: Services,
   reservations: Reservations,
   gallery: Gallery,
+  reviews: ReviewJournal,
   contact: Contact,
   experiences: Experiences,
   events: Events,

@@ -44,7 +44,7 @@ export const properties = [
     currency: 'KES',
     bookingLabel: 'Book a Room',
     features: ['hotel_rooms', 'conference', 'restaurant', 'bar', 'lounge'],
-    sections: [['Rooms', 'rooms'], ['Conference Hall', 'conference'], ['Restaurant', 'restaurant'], ['Bar & Lounge', 'bar-lounge'], ['Gallery', 'gallery'], ['Contact', 'contact'], ['Reservations', 'reservations']],
+    sections: [['Rooms', 'rooms'], ['Conference Hall', 'conference'], ['Restaurant', 'restaurant'], ['Bar & Lounge', 'bar-lounge'], ['Gallery', 'gallery'], ['Reviews', 'reviews'], ['Contact', 'contact'], ['Reservations', 'reservations']],
     live: true,
   },
   {
@@ -63,7 +63,7 @@ export const properties = [
     bookingLabel: 'Book a Private Stay',
     introduction: 'Take your time in the garden, bring the children out to play, or make a night of it in a private stay. The resort also welcomes diners and conference groups.',
     features: ['private_stays', 'conference', 'restaurant', 'garden', 'kids_zone'],
-    sections: [['Airbnb & Private Stays', 'private-stays'], ['Garden', 'garden'], ['Kids Zone', 'kids-zone'], ['Conference', 'conference'], ['Restaurant', 'restaurant'], ['Gallery', 'gallery'], ['Contact', 'contact'], ['Reservations', 'reservations']],
+    sections: [['Airbnb & Private Stays', 'private-stays'], ['Garden', 'garden'], ['Kids Zone', 'kids-zone'], ['Conference', 'conference'], ['Restaurant', 'restaurant'], ['Gallery', 'gallery'], ['Reviews', 'reviews'], ['Contact', 'contact'], ['Reservations', 'reservations']],
     live: false,
   },
 ];

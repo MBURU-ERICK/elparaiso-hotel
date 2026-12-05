@@ -1,3 +1,4 @@
+import { ReviewSection } from '../reviews/ReviewJournal';
 import { Link, useLocation } from 'react-router-dom';
 import SEO from '../components/SEO';
 import AccommodationCard from './AccommodationCard';
@@ -42,5 +43,6 @@ export default function PrivateAccommodation({ property = resort, roomId }) {
         {units.filter(unit => unit.id !== stay.id).map(unit => <Link className="hr-text-link" key={unit.id} to={accommodationPath(property, unit)}>{unit.name}</Link>)}
       </div>}
     </section>
+    {(!roomId || stay) && <ReviewSection property={property} service="private-stays" accommodation={stay?.id} title="Your own space, in guests’ words" />}
   </main>;
 }

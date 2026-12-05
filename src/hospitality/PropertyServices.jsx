@@ -1,3 +1,4 @@
+import { ReviewSection } from '../reviews/ReviewJournal';
 import { useCallback } from 'react';
 import HospitalityImage from '../components/HospitalityImage';
 import SEO from '../components/SEO';
@@ -99,5 +100,6 @@ export default function PropertyServices({ property, section, canonicalPath }) {
       {section === 'restaurant' && <Action to={bookingPath(property)} variant="outline">Plan your visit</Action>}
       {facility && features.length > 0 && <div className="hr-service-details"><h2>Send an enquiry</h2><ServiceEnquiry property={property} service={features[0]} /></div>}
     </section>}
+    {features.map(feature => <ReviewSection key={feature} property={property} service={feature.replaceAll("_", "-")} />)}
   </main>;
 }
