@@ -563,3 +563,44 @@ test('private availability requests preserve unit and property and use a read-on
     globalThis.fetch = original;
   }
 });
+
+test('resource sheet renders searchable text and KES prices without interpreting markup', async () => {
+  const { ResourceRows } = await server.ssrLoadModule('/src/resources/ResourceLibrary.jsx');
+  const html = render(ResourceRows, { rows: [{
+    name: '<img src=x>', category: 'Test dishes', description: 'Test description',
+    price: '22.50', serving: 'One portion', allergens: 'Contains milk', available: false,
+  }] });
+  assert.match(html, /Test dishes/);
+  assert.match(html, /KES 22.50/);
+  assert.match(html, /Contains milk/);
+  assert.match(html, /Currently unavailable/);
+  assert.match(html, /&lt;img src=x&gt;/);
+  assert.doesNotMatch(html, /<img/);
+});
+
+test('resource download routing is stable and scoped to the property and slug', async () => {
+  const { downloadUrl } = await server.ssrLoadModule('/src/resources/api.js');
+  const resource = { property: 'caanan-resort', slug: 'restaurant-menu' };
+  const original = downloadUrl({ ...resource, revision: 1 });
+  assert.equal(original, downloadUrl({ ...resource, revision: 2 }));
+  assert.equal(new URL(original).pathname, '/api/resources/caanan-resort/restaurant-menu/pdf/');
+  assert.notEqual(original, downloadUrl({ ...resource, property: 'elparaiso-hotel' }));
+});
+
+test('resource service filters only offer the selected property’s services', async () => {
+  const { default: ResourceLibrary } = await server.ssrLoadModule('/src/resources/ResourceLibrary.jsx');
+  const { hotel, resort } = await server.ssrLoadModule('/src/hospitality/properties.js');
+  const renderLibrary = (property, path) => renderToStaticMarkup(React.createElement(HelmetProvider, null,
+    React.createElement(MemoryRouter, { initialEntries: [path] }, React.createElement(ResourceLibrary, { property }))));
+
+  const hotelLibrary = renderLibrary(hotel, '/elparaiso-hotel/resources');
+  assert.match(hotelLibrary, /<option value="rooms">/);
+  assert.match(hotelLibrary, /<option value="bar">/);
+  assert.doesNotMatch(hotelLibrary, /<option value="(private_stays|garden|kids_zone)">/);
+
+  for (const resortLibrary of [renderLibrary(resort, '/caanan-resort/resources'), renderLibrary(null, '/resources?property=caanan-resort&service=bar')]) {
+    assert.match(resortLibrary, /<option value="private_stays">/);
+    assert.match(resortLibrary, /<option value="kids_zone">/);
+    assert.doesNotMatch(resortLibrary, /<option value="(rooms|bar|lounge)">/);
+  }
+});

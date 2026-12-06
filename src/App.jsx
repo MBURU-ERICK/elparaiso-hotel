@@ -68,11 +68,15 @@ function NotFound() {
   );
 }
 
+const ResourceLibrary = lazy(() => import("./resources/ResourceLibrary"));
+const StaffResources = lazy(() => import("./resources/StaffResources"));
+
 export default function App() {
   const { pathname, search } = useLocation();
   const property = currentProperty(pathname, search);
   const staff = pathname.startsWith("/staff");
-  const hotelHelp = !staff && property?.live !== false && pathname !== "/";
+  const readingPage = /\/(?:reviews|resources)(?:\/|$)/.test(pathname);
+  const hotelHelp = !staff && !readingPage && property?.live !== false && pathname !== "/";
   const reserveRouteSpace = /^(?:\/booking(?:\/|$)|\/(?:elparaiso-hotel|caanan-resort)\/(?:reservations(?:\/|$)|(?:rooms|stay|private-stays)\/[^/]+))/.test(pathname);
   const privatePage = /^\/(account|staff|booking|review)(\/|$)/.test(pathname);
   return (
@@ -96,6 +100,7 @@ export default function App() {
         <Route path="/experiences" element={<Experiences />} />
         <Route path="/booking" element={<Booking />} />
         <Route path="/review" element={<GuestReview />} />
+        <Route path="/resources" element={<ResourceLibrary />} />
         <Route path="/reviews" element={<ReviewJournal />} />
         <Route path="/events" element={<Events property={hotel} />} />
         <Route path="/conference-meals" element={<MealQuotation />} />
@@ -120,6 +125,7 @@ export default function App() {
           <Route path="/staff/room-categories" element={<StaffRoomCategories />} />
           <Route path="/staff/rooms" element={<StaffRooms />} />
           <Route path="/staff/airbnb/rooms" element={<StaffAirbnbRooms />} />
+          <Route path="/staff/resources" element={<StaffResources />} />
           <Route path="/staff/reviews" element={<StaffReviews />} />
           <Route path="/staff/packages" element={<StaffPackages />} />
           <Route path="/staff/airbnb" element={<StaffAirbnb />} />

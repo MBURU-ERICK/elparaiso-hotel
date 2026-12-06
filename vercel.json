@@ -1,5 +1,11 @@
 {
   "rewrites": [
+    { "source": "/resources", "destination": "/resources/index.html" },
+    { "source": "/elparaiso-hotel/resources", "destination": "/elparaiso-hotel/resources/index.html" },
+    { "source": "/caanan-resort/resources", "destination": "/caanan-resort/resources/index.html" },
+    { "source": "/elparaiso-hotel/resources/:slug", "destination": "/index.html" },
+    { "source": "/caanan-resort/resources/:slug", "destination": "/index.html" },
+
     {
       "source": "/reviews",
       "destination": "/reviews/index.html"

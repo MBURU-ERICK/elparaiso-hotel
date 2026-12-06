@@ -44,4 +44,4 @@ The canonical origin is `https://www.elparaisohotelltd.com`, centralized in `src
 
 ### Production readiness and Windows hosting
 
-Use Node 24 LTS (`.nvmrc`) and set `VITE_API_URL` before production builds. Missing/development API origins now fail the build. See [production-readiness results](docs/PRODUCTION-READINESS.md) and [the Windows migration/deployment guide](docs/WINDOWS-DEPLOYMENT.md) for moving Django/PostgreSQL to an always-on Windows computer while keeping the existing Vercel frontend. Run `deploy/windows/Test-WindowsRelease.ps1` on Windows after recreating both environments. Source, database, media and secrets have separate transfer steps; do not copy Linux virtual environments or commit database dumps.
+Use Node 24 LTS (`.nvmrc`). GitHub triggers the frontend build in Vercel. The production API runs on Django and MariaDB at MagnaHost DirectAdmin. See the [frontend deployment and rollback guide](docs/FRONTEND_DEPLOYMENT.md) for preview, approval and release steps.

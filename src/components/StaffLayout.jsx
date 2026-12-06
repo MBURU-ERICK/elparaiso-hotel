@@ -1,7 +1,7 @@
 import '../styles/staff-refresh.css';
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
-import { LayoutDashboard, BedDouble, DoorOpen, Building2, Images, Users, Wallet, LogOut, Menu, X, ArrowUpRight, ChevronRight, Star, CalendarDays } from 'lucide-react';
+import { LayoutDashboard, BedDouble, DoorOpen, Building2, Images, Users, Wallet, LogOut, Menu, X, ArrowUpRight, ChevronRight, Star, CalendarDays, FolderOpen } from 'lucide-react';
 import { permitsFacilityType } from '../utils/staffFacilities';
 import { Navigate } from 'react-router-dom';
 import { staffApi } from '../services/staffApi';
@@ -44,6 +44,7 @@ export default function StaffLayout() {
     ['/staff/airbnb', 'Private-stay reservations', Building2, privateStays],
     ['/staff/airbnb/rooms', 'Private-stay room management', DoorOpen, privateStays],
     ['/staff/packages', 'Conference packages', CalendarDays, permits('view')],
+    ['/staff/resources', 'Resources', FolderOpen, permits('view')],
     ['/staff/reviews', 'Guest reviews', Star, permits('view')],
     ['/staff/customers', 'Booking inbox & invoices', Users, permits('view')],
     ['/staff/gallery', 'Photo library', Images, permits('manage')],

@@ -1,3 +1,4 @@
+import { ServiceResources } from '../resources/ResourceLibrary';
 import { ReviewSection } from '../reviews/ReviewJournal';
 import { useCallback } from 'react';
 import HospitalityImage from '../components/HospitalityImage';
@@ -26,9 +27,12 @@ const services = {
 function Menu({ items }) {
   const groups = new Map();
   for (const item of items) groups.set(item.category, [...(groups.get(item.category) || []), item]);
-  return [...groups].map(([category, rows]) => <section className="hr-menu-category" key={category}><h3>{category}</h3>
-    <ul>{rows.map((item, index) => <li key={`${item.name}-${index}`}><div><strong>{item.name}</strong>{item.description && <p>{item.description}</p>}</div>
-      {item.price !== null && <span>KES {Number(item.price).toLocaleString('en-KE')}</span>}</li>)}</ul>
+  return [...groups].map(([category, rows]) => <section className="hr-menu-category" key={category}><h3>{category || 'Menu items'}</h3>
+    <ul>{rows.map((item, index) => <li key={`${item.name}-${index}`}><div>
+      <strong>{item.name}</strong>{item.description && <p>{item.description}</p>}
+      {[item.serving, item.dietary, item.allergens].filter(Boolean).map((note, noteIndex) => <p key={noteIndex}>{note}</p>)}
+    </div>
+      {item.price != null && <span>KES {Number(item.price).toLocaleString('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>}</li>)}</ul>
   </section>);
 }
 
@@ -100,6 +104,7 @@ export default function PropertyServices({ property, section, canonicalPath }) {
       {section === 'restaurant' && <Action to={bookingPath(property)} variant="outline">Plan your visit</Action>}
       {facility && features.length > 0 && <div className="hr-service-details"><h2>Send an enquiry</h2><ServiceEnquiry property={property} service={features[0]} /></div>}
     </section>}
+    {features.map(feature => <ServiceResources key={feature} property={property} service={feature} />)}
     {features.map(feature => <ReviewSection key={feature} property={property} service={feature.replaceAll("_", "-")} />)}
   </main>;
 }

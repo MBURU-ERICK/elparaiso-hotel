@@ -6,10 +6,10 @@
 }
 .review-journal { background: var(--review-paper); color: var(--review-ink); }
 .review-hero, .review-submit { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1fr); align-items: center; gap: clamp(1.5rem, 6vw, 7rem); }
-.review-hero { min-height: min(42rem, 74svh); padding-block: clamp(2.2rem, 6vw, 6rem); }
+.review-hero { min-height: calc(100svh - var(--hr-header-height, 4.75rem)); padding-block: clamp(2.2rem, 6vw, 6rem); }
 .review-hero h1 { font-size: clamp(3rem, 7.2vw, 7rem); max-width: 12ch; }
 .review-hero p:not(.hr-kicker) { margin: 1.25rem 0; max-width: 37ch; }
-.review-hero img { display: block; width: 100%; aspect-ratio: 4/3; object-fit: cover; }
+.review-hero img { display: block; width: 100%; height: auto; aspect-ratio: 4/3; object-fit: cover; }
 .review-hero > :first-child { min-width: 0; }
 .review-hero--text { grid-template-columns: minmax(0, 1fr); }
 .review-hero--text > div { margin-inline: auto; text-align: center; }
@@ -27,7 +27,10 @@
 .review-distribution li { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr) 2.3rem; align-items: center; gap: .6rem; font-size: .85rem; }
 .review-distribution progress { width: 100%; accent-color: #566745; height: .65rem; }
 .review-collection { display: grid; grid-template-columns: minmax(0, 1fr); }
-.review-results { display: grid; gap: 1.5rem; scroll-margin-top: 6rem; }
+.review-results { display: grid; gap: 1.5rem; }
+.review-journal :is(#write-review, .review-results, a, button, input, select, textarea, summary) {
+  scroll-margin-block-start: calc(var(--hr-header-height, 4.75rem) + 1rem);
+}
 .review-results:focus-visible { outline: 3px solid var(--review-ink); outline-offset: 4px; }
 .review-collection--preview { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 4vw, 4rem); }
 .review-entry { display: grid; align-content: start; gap: .8rem; padding: clamp(1.15rem, 3.3vw, 2.65rem) 0; border-block-start: 1px solid var(--review-rule); overflow-wrap: anywhere; }
@@ -67,11 +70,8 @@
 .review-report label { width: min(100%, 28rem); }
 @media (max-width: 720px) {
   .review-hero, .review-submit, .review-summary, .review-collection--preview { grid-template-columns: minmax(0, 1fr); }
-  .review-hero { min-height: 0; }
+  .review-hero { align-content: center; }
   .review-hero img { aspect-ratio: 16 / 9; }
-}
-@media (min-width: 721px) {
-  .review-hero { min-height: calc(100svh - 94px); }
 }
 
 .staff-feedback { display: grid; gap: 1rem; }

@@ -109,6 +109,7 @@ export function facilityQuery(path, property) {
 }
 
 export function supportsSection(property, section) {
+  if (section === 'resources') return Boolean(property);
   const aliases = { stay: 'rooms', dining: 'restaurant', conferencing: 'conference', 'restaurant/menu': 'restaurant' };
   if (['events', 'facilities', 'experiences'].includes(section)) return property?.slug === 'elparaiso-hotel';
   return Boolean(property?.sections.some(([, key]) => key === (aliases[section] || section)));

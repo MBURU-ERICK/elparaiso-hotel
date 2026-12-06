@@ -48,7 +48,7 @@
 .hr-wrap { max-width: 155rem; margin-inline: auto; padding-inline: var(--hr-edge); }
 .hr-section { padding-block: var(--hr-space); }
 .hr-sand { background: var(--hr-sand); }
-.hr-page :is(h1, h2, h3), .hr-footer h2 {
+.hr-page :is(h1, h2, h3), .hr-footer :is(h2, h3) {
   font-family: var(--hr-display);
   color: inherit;
   font-weight: 400;
@@ -265,7 +265,9 @@
 
 .hr-footer { background: var(--hr-deep); color: var(--hr-white); padding-top: clamp(2.75rem, 5vw, 5rem); }
 .hr-footer-top { display: grid; grid-template-columns: 1.1fr .85fr .85fr 1.1fr; gap: 1.6rem; padding-bottom: 2.25rem; }
-.hr-footer h2 { font-size: 1.4rem; margin-bottom: .72rem; }
+.hr-footer .hr-footer-title { font-size: clamp(2rem, 4vw, 3.8rem); margin-bottom: 1.7rem; }
+.hr-footer h3 { font-size: 1.4rem; margin-bottom: .72rem; }
+.hr-page :focus-visible { scroll-margin-block-start: 6rem; }
 .hr-footer :is(nav, .hr-footer-top > div) { display: grid; justify-items: start; align-content: start; }
 .hr-footer :is(p, a, address) { font-size: .87rem; }
 .hr-footer p { margin: 0; }
@@ -434,15 +436,16 @@
   --hr-gold: var(--editorial-accent);
   --hr-ink: var(--editorial-ink);
   --hr-line: var(--editorial-rule);
-  --hr-edge: clamp(1rem, 4vw, 4.5rem);
+  --hr-edge: clamp(1rem, 4.5vw, 4.5rem);
 }
 
 .guest-experience .hr-header:not(.hr-header--overlay), .guest-experience .hr-header.is-solid {
   background: var(--editorial-paper);
   color: var(--editorial-ink);
 }
-.guest-experience .hr-header { height: 4.75rem; }
-.guest-experience .hr-header--overlay { margin-bottom: -4.75rem; }
+.guest-experience { --hr-header-height: 4.75rem; }
+.guest-experience .hr-header { height: var(--hr-header-height); }
+.guest-experience .hr-header--overlay { margin-bottom: calc(-1 * var(--hr-header-height)); }
 .guest-experience .hr-logo { background: var(--editorial-paper); }
 .hr-header .hr-header-book { background: var(--editorial-accent); color: var(--editorial-ink); }
 .hr-header .hr-header-book:hover { background: var(--hr-deep); color: var(--hr-white); }

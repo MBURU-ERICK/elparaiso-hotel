@@ -1,3 +1,4 @@
+import { ServiceResources } from '../resources/ResourceLibrary';
 import { ReviewSection } from '../reviews/ReviewJournal';
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
@@ -57,6 +58,7 @@ export default function Accommodation({ roomId }) {
       </>}
       {room && rooms.length > 1 && <div className="hr-related"><h2>Other rooms at Elparaiso</h2>{rooms.filter(item => item.id !== room.id).slice(0, 3).map(item => <Link className="hr-text-link" key={item.id} to={`${accommodationPath(hotel, item)}?${bookingQuery}`}>{item.name}</Link>)}</div>}
     </section>
+    {(!roomId || room) && <ServiceResources property={hotel} service="rooms" />}
     {(!roomId || room) && <ReviewSection property={hotel} service="rooms" accommodation={room?.id} title={room ? "What guests say about this room" : "Rested and remembered"} />}
     {!roomId && <BookingWidget property={hotel} />}
   </main>;

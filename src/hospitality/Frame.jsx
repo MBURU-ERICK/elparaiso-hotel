@@ -54,8 +54,8 @@ export function Header() {
     return booking ? bookingPath(item, search) : propertyPath(item);
   }
   function switchLinks() {
-    return <><Link to="/">Hospitality home</Link>{properties.map(item =>
-      <Link key={item.slug} to={destination(item)} aria-current={property === item ? 'page' : undefined}>{item.name}</Link>)}</>;
+    return <><NavLink end to="/">Hospitality home</NavLink>{properties.map(item =>
+      <NavLink key={item.slug} end to={destination(item)}>{item.name}</NavLink>)}</>;
   }
   function navLinks() {
     return links.map(([label, to]) => to.includes('#')
@@ -63,7 +63,7 @@ export function Header() {
       : <NavLink key={to} end to={to}>{label}</NavLink>);
   }
   return <header className={`hr-header${property === resort ? ' hr-header--resort' : ''}`}>
-    <div className="hr-header-inner">
+    <div className="wrap hr-header-inner">
       <Logo property={property} />
       <nav className="hr-desktop-links" aria-label={property ? `${property.name} navigation` : 'Main navigation'}>{navLinks()}</nav>
       <div className="hr-header-actions">
@@ -86,6 +86,7 @@ export function Header() {
         <div className="hr-menu-body" onClick={closeMenuAfterLink}><nav aria-label="Pages" className="hr-mobile-links">{navLinks()}</nav>
       <aside><nav aria-label="Switch property" className="hr-mobile-properties">{switchLinks()}</nav>
       <Action to={bookLink}>{property?.bookingLabel || "Reserve"}</Action><Link className="hr-text-link" to="/account">Guest account</Link>
+      <Link className="hr-text-link" to={property ? propertyPath(property, 'resources') : '/resources'}>Menus and resources</Link>
       <Link className="hr-text-link" to={property ? propertyPath(property, 'contact') : '/contact'}>Contact and enquiries</Link>
       </aside></div>
     </dialog>
@@ -111,13 +112,14 @@ export function Footer() {
   const destination = property || hotel;
   const locations = property ? [destination] : properties;
   return <footer className="hr-footer">
-    <div className="hr-wrap">
+    <div className="wrap hr-wrap">
+      <h2 className="hr-footer-title">Plan your visit</h2>
       <div className="hr-footer-top">
         <div><Logo property={property} /><p>{property?.name || "Elparaiso Hotel & Caanan Resort"}</p></div>
-        <nav aria-label="Properties"><h2>Properties</h2>{properties.map(item => <Link key={item.slug} to={propertyPath(item)} aria-current={property === item ? 'page' : undefined}>{item.name}</Link>)}<Link to="/">Hospitality home</Link></nav>
-        <nav aria-label="Plan a visit"><h2>Plan a visit</h2><Link to={property ? propertyPath(property, "reviews") : "/reviews"}>Guest reviews</Link><Link to={property ? bookingPath(property, search) : "/#reserve"}>{property?.bookingLabel || "Reserve"}</Link>{property === resort && <Link to={propertyPath(resort, "gallery")}>Resort gallery</Link>}{property !== resort && <><Link to={property ? propertyPath(property, "experiences") : "/experiences"}>Experiences</Link><Link to={property ? propertyPath(property, "gallery") : "/gallery"}>Elparaiso gallery</Link></>}</nav>
+        <nav aria-label="Properties"><h3>Properties</h3>{properties.map(item => <NavLink key={item.slug} end to={propertyPath(item)}>{item.name}</NavLink>)}<NavLink end to="/">Hospitality home</NavLink></nav>
+        <nav aria-label="Guest information"><h3>Guest information</h3><Link to={property ? propertyPath(property, "reviews") : "/reviews"}>Guest reviews</Link><Link to={property ? propertyPath(property, "resources") : "/resources"}>Menus and resources</Link><Link to={property ? bookingPath(property, search) : "/#reserve"}>{property?.bookingLabel || "Reserve"}</Link>{property === resort && <Link to={propertyPath(resort, "gallery")}>Resort gallery</Link>}{property !== resort && <><Link to={property ? propertyPath(property, "experiences") : "/experiences"}>Experiences</Link><Link to={property ? propertyPath(property, "gallery") : "/gallery"}>Elparaiso gallery</Link></>}</nav>
         <div className="hr-footer-locations">{locations.map(item => <section key={item.slug}>
-          <h2>Visit {item.shortName}</h2><address>{item.address}</address>
+          <h3>Visit {item.shortName}</h3><address>{item.address}</address>
           <Directions property={item} />
           {item.contacts.phone && <a href={`tel:${item.contacts.phone.international}`}>{item.contacts.phone.display}</a>}
           {item.contacts.email && <a href={`mailto:${item.contacts.email}`}>{item.contacts.email}</a>}

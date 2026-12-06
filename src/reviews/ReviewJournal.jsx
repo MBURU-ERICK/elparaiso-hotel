@@ -88,7 +88,7 @@ function useFeed(query, enabled = true) {
 
 function ReviewResults({ query, compact = false, summaryLabel, page = 1, changePage }) {
   const { data, error, retry } = useFeed(query);
-  if (error) return <div className="review-notice" role="alert"><p>Guest reviews are temporarily unavailable.</p><button className="hr-button hr-button--outline" onClick={retry}>Try again</button></div>;
+  if (error) return <div className="review-notice" role="alert"><p>Guest reviews are temporarily unavailable.</p><button className="hr-button hr-button--outline" onClick={retry}>Reload reviews</button></div>;
   if (!data) return <p className="review-loading" role="status">Loading guest reviews…</p>;
   if (!data.count) return <p className="review-empty">Be the first to share your experience.</p>;
   return <>
@@ -158,7 +158,7 @@ export default function ReviewJournal({ property }) {
     setParams(next);
   }
   return <main className="hr-page review-journal">
-    <SEO title={property ? `${property.name} Guest Reviews` : 'Guest Reviews in Rumuruti'} description="Read genuine guest feedback and share your own experience at Elparaiso Hotel or Caanan Resort." path={path} resort={property?.slug === 'caanan-resort'} />
+    <SEO title={property ? `${property.name} Guest Reviews` : 'Guest Reviews in Rumuruti'} description={property ? `Read guest feedback and share your experience at ${property.name}.` : 'Read guest feedback and share your experience at Elparaiso Hotel or Caanan Resort.'} path={path} resort={isResort} />
     <section className={`review-hero hr-wrap${heroPhoto ? '' : ' review-hero--text'}`} data-enter>
       <div><p className="hr-kicker">{property?.name || 'Elparaiso Hotel & Caanan Resort'}</p>
         <h1>Through our guests’ eyes</h1>
@@ -202,7 +202,7 @@ export default function ReviewJournal({ property }) {
     <section className="hr-wrap hr-section review-submit" id="write-review">
       <div><h2>Share your experience</h2><p>Your feedback helps us make the next welcome better.</p></div>
       {catalogue?.length ? <ReviewForm key={`${destination}:${service}:${accommodation}`} catalogue={catalogue} initialProperty={destination} initialService={service} initialAccommodation={accommodation} />
-        : catalogueError ? <div role="alert"><p>The review form is temporarily unavailable.</p><button className="hr-button" onClick={() => setRevision(n => n + 1)}>Try again</button></div>
+        : catalogueError ? <div role="alert"><p>The review form is temporarily unavailable.</p><button className="hr-button hr-button--outline" onClick={() => setRevision(n => n + 1)}>Reload review form</button></div>
           : <p role="status">{catalogue ? 'Review submissions are unavailable.' : 'Loading the review form…'}</p>}
     </section>
   </main>;

@@ -8,6 +8,7 @@ import { useProperty } from './propertyContext';
 
 const Accommodation = lazy(() => import('./Accommodation'));
 const ReviewJournal = lazy(() => import('../reviews/ReviewJournal'));
+const ResourceLibrary = lazy(() => import('../resources/ResourceLibrary'));
 const Gallery = lazy(() => import('./Photography'));
 const Contact = lazy(() => import('./PropertyContact'));
 const Experiences = lazy(() => import('../pages/Experiences'));
@@ -30,6 +31,7 @@ const pages = {
   reservations: Reservations,
   gallery: Gallery,
   reviews: ReviewJournal,
+  resources: ResourceLibrary,
   contact: Contact,
   experiences: Experiences,
   events: Events,
@@ -47,7 +49,7 @@ export default function PropertyPage() {
   if (!property) return <MissingPropertyPage />;
   if (!section) return <PropertyOverview key={property.slug} property={property} />;
   const feature = section === 'restaurant' && roomId === 'menu' ? 'restaurant/menu' : Object.hasOwn(aliases, section) ? aliases[section] : section;
-  if (!supportsSection(property, feature) || !Object.hasOwn(pages, feature) || (roomId && !['rooms', 'private-stays', 'restaurant/menu'].includes(feature))) return <MissingPropertyPage />;
+  if (!supportsSection(property, feature) || !Object.hasOwn(pages, feature) || (roomId && !['rooms', 'private-stays', 'restaurant/menu', 'resources'].includes(feature))) return <MissingPropertyPage />;
   const Section = pages[feature];
   return <Suspense fallback={<div className="hr-wrap hr-section"><div className="hr-loading" role="status" aria-label={`Loading ${section}`} /></div>}>
     <Section key={property.slug} property={property} roomId={roomId} section={feature} />
