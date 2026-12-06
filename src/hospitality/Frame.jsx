@@ -126,7 +126,10 @@ export function Footer() {
           {item.contacts.enquiry && <Link to={item.contacts.enquiry}>Enquire at Caanan</Link>}
         </section>)}</div>
       </div>
-      <div className="hr-footer-bottom"><p>© {new Date().getFullYear()} {property?.name || "Elparaiso Hospitality"}</p><Link to="/account">Guest account</Link><Link to={property ? propertyPath(property, "contact") : "/contact"}>Contact <ArrowRight size={14} aria-hidden="true" /></Link></div>
+      <div className="hr-footer-bottom">
+        <p>© {new Date().getFullYear()} {property?.name || "Elparaiso Hospitality"}</p>
+        <div className="hr-footer-utility"><Link to="/account">Guest account</Link><Link to={property ? propertyPath(property, "contact") : "/contact"}>Contact <ArrowRight size={14} aria-hidden="true" /></Link></div>
+      </div>
     </div>
   </footer>;
 }

@@ -275,7 +275,9 @@
 .hr-footer .hr-logo { margin-bottom: .8rem; }
 .hr-footer a:not(.hr-logo) { min-height: 2.75rem; display: inline-flex; align-items: center; gap: .4rem; max-width: 100%; overflow-wrap: anywhere; }
 .hr-footer a:is(:hover, [aria-current]):not(.hr-logo) { text-decoration: underline; text-underline-offset: .2em; }
-.hr-footer-bottom { padding-block: .75rem; border-top: 1px solid #fff3; display: flex; gap: 1rem; justify-content: space-between; align-items: center; }
+.hr-footer-bottom { padding-block: .75rem; border-top: 1px solid #fff3; display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; justify-content: space-between; align-items: center; }
+.hr-footer-utility { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; }
+.hr-footer-utility a { white-space: nowrap; }
 
 @media (max-width: 1130px) {
   .hr-desktop-links { display: none; }
