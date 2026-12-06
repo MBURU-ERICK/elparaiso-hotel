@@ -5,8 +5,7 @@
   --review-rule: #cfc8b7;
 }
 .review-journal { background: var(--review-paper); color: var(--review-ink); }
-.review-hero, .review-submit { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1fr); align-items: center; gap: clamp(1.5rem, 6vw, 7rem); }
-.review-hero { min-height: calc(100svh - var(--hr-header-height, 4.75rem)); padding-block: clamp(2.2rem, 6vw, 6rem); }
+.review-hero { display: grid; align-items: center; min-height: calc(100svh - var(--hr-header-height, 4.75rem)); padding-block: clamp(2.2rem, 6vw, 6rem); }
 .review-hero h1 { font-size: clamp(3rem, 7.2vw, 7rem); max-width: 12ch; }
 .review-hero p:not(.hr-kicker) { margin: 1.25rem 0; max-width: 37ch; }
 .review-hero img { display: block; width: 100%; height: auto; aspect-ratio: 4/3; object-fit: cover; }
@@ -15,6 +14,8 @@
 .review-hero--text > div { margin-inline: auto; text-align: center; }
 .review-hero--text h1, .review-hero--text p:not(.hr-kicker) { margin-inline: auto; }
 .review-section { display: grid; align-content: start; gap: clamp(1rem, 3vw, 2.2rem); border-top: 1px solid var(--review-rule); }
+.review-journal-body { border-top: 1px solid var(--review-rule); }
+.review-journal-body > .review-section { border-top: 0; }
 .review-section h2, .review-submit h2 { margin: .2rem 0; font: 400 clamp(2.25rem, 5.5vw, 5rem)/1 var(--hr-display, Georgia); color: var(--review-ink, #253d32); overflow-wrap: anywhere; }
 .review-summary { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); align-items: center; gap: 1.5rem; padding-block: 1.4rem; border-block: 1px solid var(--review-rule, #cfc8b7); }
 .review-summary > div:first-child { max-width: 26rem; }
@@ -28,10 +29,10 @@
 .review-distribution progress { width: 100%; accent-color: #566745; height: .65rem; }
 .review-collection { display: grid; grid-template-columns: minmax(0, 1fr); }
 .review-results { display: grid; gap: 1.5rem; }
-.review-journal :is(#write-review, .review-results, a, button, input, select, textarea, summary) {
+.review-journal :is(#write-review, .review-results h3, a, button, input, select, textarea, summary) {
   scroll-margin-block-start: calc(var(--hr-header-height, 4.75rem) + 1rem);
 }
-.review-results:focus-visible { outline: 3px solid var(--review-ink); outline-offset: 4px; }
+.review-results h3:focus-visible { outline: 3px solid var(--review-ink); outline-offset: 4px; }
 .review-collection--preview { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 4vw, 4rem); }
 .review-entry { display: grid; align-content: start; gap: .8rem; padding: clamp(1.15rem, 3.3vw, 2.65rem) 0; border-block-start: 1px solid var(--review-rule); overflow-wrap: anywhere; }
 .review-entry blockquote { max-width: 67ch; margin: 0; font: 400 clamp(1.15rem, 2vw, 1.6rem)/1.5 var(--hr-display, Georgia); white-space: pre-wrap; }
@@ -55,7 +56,7 @@
 .review-checkbox { align-self: end; }
 .review-filters .review-checkbox, .review-form .review-checkbox { display: flex; align-items: center; gap: .55rem; min-height: 44px; }
 .review-checkbox input[type=checkbox] { width: 1.15rem; min-height: 1.15rem; accent-color: #253d32; flex-shrink: 0; }
-.review-submit { align-items: start; border-top: 1px solid var(--review-rule); }
+.review-submit { align-items: start; }
 .review-form { display: grid; gap: 1rem; min-width: 0; }
 .review-form button { justify-self: start; }
 .review-form summary, .review-report summary { min-height: 44px; cursor: pointer; align-content: center; width: fit-content; }
@@ -69,9 +70,11 @@
 .review-report form { display: grid; justify-items: start; gap: .5rem; }
 .review-report label { width: min(100%, 28rem); }
 @media (max-width: 720px) {
-  .review-hero, .review-submit, .review-summary, .review-collection--preview { grid-template-columns: minmax(0, 1fr); }
-  .review-hero { align-content: center; }
+  .review-summary, .review-collection--preview { grid-template-columns: minmax(0, 1fr); }
   .review-hero img { aspect-ratio: 16 / 9; }
+}
+@media (max-width: 440px) {
+  .review-form-grid > label { flex-basis: 100%; }
 }
 
 .staff-feedback { display: grid; gap: 1rem; }

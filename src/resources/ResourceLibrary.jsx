@@ -59,6 +59,7 @@ export function ServiceResources({ property, service }) {
 }
 
 export default function ResourceLibrary({ property, roomId: slug }) {
+  const filterId = useId();
   const [filters, setFilters] = useSearchParams();
   const [notice, setNotice] = useState('');
   const code = property?.slug || filters.get('property') || '';
@@ -93,6 +94,10 @@ export default function ResourceLibrary({ property, roomId: slug }) {
     if (value) next.set(field, value); else next.delete(field);
     setFilters(next);
   }
+  function changePage(value) {
+    update('page', value);
+    window.document.getElementById('resource-results')?.focus();
+  }
   async function share() {
     try {
       const url = window.location.origin + path;
@@ -108,11 +113,11 @@ export default function ResourceLibrary({ property, roomId: slug }) {
   return <main className="hr-page resource-library">
     <SEO title={title} description={description} path={path} resort={code === "caanan-resort"} noindex={Boolean(slug && active.error)} />
     <section className={slug ? 'resource-heading' : 'resource-heading resource-heading--library'} data-enter>
-      <div className={heroPhoto ? 'wrap hr-wrap resource-heading-inner resource-heading-inner--photo' : 'wrap hr-wrap resource-heading-inner'}>
-        <div>
+      <div className={heroPhoto ? 'wrap hr-wrap resource-heading-inner hr-editorial-split' : 'wrap hr-wrap resource-heading-inner'}>
+        <div className="hero-text">
           <p className="hr-kicker">{property?.name || 'Elparaiso Hotel & Caanan Resort'}</p>
           <h1>{title}</h1>
-          {!slug && <><p>Menus, accommodation rates and guest information for stays and visits in Rumuruti.</p><a className="hr-button hr-button--primary" href="#browse-resources">Browse resources</a></>}
+          {!slug && <><p>Menus, accommodation rates and guest information for stays and visits in Rumuruti.</p><a className="hr-button hr-button--primary btn" href="#browse-resources">Browse resources</a></>}
           {document?.description && <p>{document.description}</p>}
           {document && <p>Revision dated {new Date(document.date).toLocaleDateString('en-KE', { dateStyle: 'long', timeZone: 'Africa/Nairobi' })}</p>}
           {document && <div className="hr-actions"><a className="hr-button" href={downloadUrl(document)}>Download PDF</a>
@@ -124,10 +129,11 @@ export default function ResourceLibrary({ property, roomId: slug }) {
     </section>
     <section className="resource-section" id="browse-resources" tabIndex={slug ? undefined : -1} aria-label={slug ? 'Resource details' : 'Browse resources'}>
       <div className="wrap hr-wrap hr-section">
+      {!slug && <h2 id="resource-results" tabIndex={-1}>Published resources</h2>}
       {!slug && <div className="resource-filters">
-        {!property && <label>Property<select value={code} onChange={event => update('property', event.target.value)}><option value="">Both properties</option>
+        {!property && <label htmlFor={`${filterId}-property`}>Property<select id={`${filterId}-property`} value={code} onChange={event => update('property', event.target.value)}><option value="">Both properties</option>
           {properties.map(item => <option key={item.slug} value={item.slug}>{item.name}</option>)}</select></label>}
-        <label>Service<select value={service} onChange={event => update('service', event.target.value)}><option value="">All services</option>
+        <label htmlFor={`${filterId}-service`}>Service<select id={`${filterId}-service`} value={service} onChange={event => update('service', event.target.value)}><option value="">All services</option>
           {services.map(([key, name]) => <option key={key} value={key}>{name}</option>)}</select></label>
       </div>}
       {active.error ? <p role="alert">{active.error.status === 404 ? 'This resource is unavailable.' : 'Resources could not be loaded.'}</p>
@@ -136,11 +142,12 @@ export default function ResourceLibrary({ property, roomId: slug }) {
             {document.uploaded && <p>Open the PDF to read this document.</p>}
             <div className="hr-actions"><Link className="hr-text-link" to={`/${code}/resources?service=${document.service}`}>Related resources</Link>
               <Link className="hr-button hr-button--outline" to={bookingPath(property)}>Plan a visit</Link></div></>
-            : active.data.results.length ? <ResourceLines items={active.data.results} /> : <p>No published resources in this selection.</p>}
-      {!slug && (active.data?.next || active.data?.previous) && <div className="hr-actions">
-        <button className="hr-button hr-button--outline" disabled={!active.data.previous} onClick={() => update('page', page - 1)}>Previous</button>
-        <button className="hr-button hr-button--outline" disabled={!active.data.next} onClick={() => update('page', page + 1)}>Next</button>
-      </div>}
+            : active.data.results.length ? <ResourceLines items={active.data.results} heading="h3" /> : <p>No published resources in this selection.</p>}
+      {!slug && (active.data?.next || active.data?.previous) && <nav className="hr-actions" aria-label="Resource pages">
+        <button className="hr-button hr-button--outline" disabled={!active.data.previous} onClick={() => changePage(page - 1)}>Previous</button>
+        <span aria-live="polite">Page {page}</span>
+        <button className="hr-button hr-button--outline" disabled={!active.data.next} onClick={() => changePage(page + 1)}>Next</button>
+      </nav>}
       </div>
     </section>
   </main>;

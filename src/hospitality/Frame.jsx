@@ -28,8 +28,10 @@ export function Header() {
   const property = useProperty();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const drawer = useRef(null);
+  const closeTrigger = useRef(null);
   const selector = useRef(null);
   const menuTrigger = useRef(null);
+  const scrollPath = useRef(null);
   const booking = pathname === '/booking' || pathname.endsWith('/reservations');
   const bookLink = property || booking ? bookingPath(property || hotel, search) : '/#reserve';
   const links = property
@@ -38,9 +40,11 @@ export function Header() {
   useEffect(() => {
     if (drawer.current?.open) drawer.current.close();
     selector.current?.removeAttribute('open');
-    if (!hash) window.scrollTo({ top: 0, behavior: 'instant' });
-    else requestAnimationFrame(() => document.getElementById(hash.slice(1))?.scrollIntoView());
-  }, [pathname, search, hash]);
+    const pageChanged = scrollPath.current !== pathname;
+    scrollPath.current = pathname;
+    if (hash) requestAnimationFrame(() => document.getElementById(hash.slice(1))?.scrollIntoView());
+    else if (pageChanged) window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [pathname, hash]);
   useEffect(() => {
     if (!drawerOpen) return;
     const original = document.body.style.overflow;
@@ -49,6 +53,11 @@ export function Header() {
   }, [drawerOpen]);
   function closeMenuAfterLink(event) {
     if (event.target.closest('a')) drawer.current.close();
+  }
+  function openMenu() {
+    drawer.current.showModal();
+    closeTrigger.current.focus();
+    setDrawerOpen(true);
   }
   function destination(item) {
     return booking ? bookingPath(item, search) : propertyPath(item);
@@ -78,11 +87,11 @@ export function Header() {
         </details>
         <Link className="hr-button hr-header-book" to={bookLink}><span className="hr-book-full">{property?.bookingLabel || "Reserve"}</span><span className="hr-book-short">Reserve</span><ArrowUpRight size={15} aria-hidden="true" /></Link>
         <Link className="hr-header-account" to="/account" aria-label="Guest account"><UserRound size={19} strokeWidth={1.5} aria-hidden="true" /></Link>
-        <button ref={menuTrigger} type="button" className="hr-menu-toggle hr-open-menu" aria-label="Open menu" aria-controls="hospitality-menu" aria-expanded={drawerOpen} onClick={() => { drawer.current.showModal(); setDrawerOpen(true); }}><span className="hr-menu-label">Menu</span><span className="hr-menu-mark" aria-hidden="true" /></button>
+        <button ref={menuTrigger} type="button" className="hr-menu-toggle hr-open-menu" aria-label="Open menu" aria-controls="hospitality-menu" aria-expanded={drawerOpen} onClick={openMenu}><span className="hr-menu-label">Menu</span><span className="hr-menu-mark" aria-hidden="true" /></button>
       </div>
     </div>
     <dialog ref={drawer} id="hospitality-menu" className="hr-menu-dialog" aria-label="Site navigation" onClose={() => { setDrawerOpen(false); menuTrigger.current?.focus(); }}>
-      <div className="hr-menu-top"><Logo property={property} /><button type="button" className="hr-menu-toggle" aria-label="Close navigation" autoFocus onClick={() => drawer.current.close()}><X size={24} aria-hidden="true" /></button></div>
+      <div className="hr-menu-top"><Logo property={property} /><button ref={closeTrigger} type="button" className="hr-menu-toggle" aria-label="Close navigation" onClick={() => drawer.current.close()}><X size={24} aria-hidden="true" /></button></div>
         <div className="hr-menu-body" onClick={closeMenuAfterLink}><nav aria-label="Pages" className="hr-mobile-links">{navLinks()}</nav>
       <aside><nav aria-label="Switch property" className="hr-mobile-properties">{switchLinks()}</nav>
       <Action to={bookLink}>{property?.bookingLabel || "Reserve"}</Action><Link className="hr-text-link" to="/account">Guest account</Link>

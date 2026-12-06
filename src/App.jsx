@@ -89,7 +89,17 @@ export default function App() {
       
       {!pathname.startsWith("/staff") && <Header />}
       
-      <div id="page-content" className={reserveRouteSpace ? "hr-route-space" : undefined} tabIndex={-1}>
+      <div id="page-content" className={reserveRouteSpace ? "hr-route-space" : undefined} tabIndex={-1} onFocusCapture={event => {
+        if (staff || event.target === event.currentTarget || !event.target.matches(':focus-visible')) return;
+        const target = event.target;
+        const header = event.currentTarget.parentElement.querySelector('.hr-header');
+        requestAnimationFrame(() => {
+          if (document.activeElement !== target || !header) return;
+          const clearance = header.getBoundingClientRect().bottom + 12;
+          const top = target.getBoundingClientRect().top;
+          if (top < clearance) window.scrollBy({ top: top - clearance, behavior: 'instant' });
+        });
+      }}>
 
       <PageLoadBoundary key={pathname}><Suspense fallback={<p className="portal-state" role="status">Loading…</p>}>
       <Routes>

@@ -159,15 +159,18 @@ export default function ReviewJournal({ property }) {
   }
   return <main className="hr-page review-journal">
     <SEO title={property ? `${property.name} Guest Reviews` : 'Guest Reviews in Rumuruti'} description={property ? `Read guest feedback and share your experience at ${property.name}.` : 'Read guest feedback and share your experience at Elparaiso Hotel or Caanan Resort.'} path={path} resort={isResort} />
-    <section className={`review-hero hr-wrap${heroPhoto ? '' : ' review-hero--text'}`} data-enter>
-      <div><p className="hr-kicker">{property?.name || 'Elparaiso Hotel & Caanan Resort'}</p>
+    <section className="review-hero" data-enter>
+      <div className={`wrap hr-wrap ${heroPhoto ? 'hr-editorial-split' : 'review-hero--text'}`}>
+      <div className="hero-text"><p className="hr-kicker">{property?.name || 'Elparaiso Hotel & Caanan Resort'}</p>
         <h1>Through our guests’ eyes</h1>
         <p>{isResort ? 'Guest stories from private stays, garden visits and gatherings at Caanan.' : property ? 'Guest reflections on rooms, meals and gatherings at Elparaiso.' : 'Reflections on stays, meals and gatherings in Rumuruti.'}</p>
-        <a className="hr-button" href="#write-review">Write a review</a>
+        <a className="hr-button btn" href="#write-review">Write a review</a>
       </div>
       {heroPhoto && <EditorialImage image={heroPhoto} priority sizes="(max-width: 720px) 90vw, 46vw" />}
+      </div>
     </section>
-    <section className="hr-wrap hr-section review-section" aria-labelledby="review-journal-title">
+    <section className="hr-section review-journal-body" aria-labelledby="review-journal-title">
+      <div className="wrap hr-wrap review-section">
       <h2 id="review-journal-title">Guest reviews</h2>
       {filtered && <RatingSummary summary={overall.data?.summary} label="All published reviews" />}
       {!property && <nav className="hr-actions" aria-label="Property review pages">{properties.map(item => <Link key={item.slug} className="hr-text-link" to={reviewUrl(item)}>{item.name} reviews</Link>)}</nav>}
@@ -188,22 +191,26 @@ export default function ReviewJournal({ property }) {
         <label htmlFor={`${resultsId}-to`}>Reviewed through<input id={`${resultsId}-to`} type="date" value={filters.to || ''} min={filters.from || undefined} onChange={event => update('to', event.target.value)} /></label>
         <label className="review-checkbox"><input type="checkbox" checked={params.get('verified') === 'true'} onChange={event => update('verified', event.target.checked ? 'true' : '')} /> Verified guests</label>
       </div>
-      <div className="review-results" id={resultsId} tabIndex={-1} role="region" aria-label="Guest review results">
+      <div className="review-results" role="region" aria-labelledby={`${resultsId}-heading`}>
+        <h3 id={`${resultsId}-heading`} tabIndex={-1}>Review results</h3>
         <ReviewResults query={query} summaryLabel={filtered ? 'Matching reviews' : undefined} page={page} changePage={value => {
-          document.getElementById(resultsId)?.focus();
           update('page', value);
+          document.getElementById(`${resultsId}-heading`)?.focus();
         }} />
       </div>
       {(current?.google_read || current?.google_write) && <div className="hr-actions review-external">
         {current.google_read && <a className="hr-text-link" href={current.google_read} target="_blank" rel="noopener noreferrer">Read reviews on Google</a>}
         {current.google_write && <a className="hr-text-link" href={current.google_write} target="_blank" rel="noopener noreferrer">Review us on Google</a>}
       </div>}
+      </div>
     </section>
-    <section className="hr-wrap hr-section review-submit" id="write-review">
-      <div><h2>Share your experience</h2><p>Your feedback helps us make the next welcome better.</p></div>
+    <section className="hr-section review-journal-body" id="write-review" tabIndex={-1} aria-labelledby="write-review-title">
+      <div className="wrap hr-wrap hr-editorial-split review-submit">
+      <div><h2 id="write-review-title">Share your experience</h2><p>Your feedback helps us make the next welcome better.</p></div>
       {catalogue?.length ? <ReviewForm key={`${destination}:${service}:${accommodation}`} catalogue={catalogue} initialProperty={destination} initialService={service} initialAccommodation={accommodation} />
         : catalogueError ? <div role="alert"><p>The review form is temporarily unavailable.</p><button className="hr-button hr-button--outline" onClick={() => setRevision(n => n + 1)}>Reload review form</button></div>
           : <p role="status">{catalogue ? 'Review submissions are unavailable.' : 'Loading the review form…'}</p>}
+      </div>
     </section>
   </main>;
 }

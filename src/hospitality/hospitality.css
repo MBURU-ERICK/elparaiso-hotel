@@ -710,6 +710,25 @@
 .hr-header--resort .hr-header-book { background: #d8e1ca; color: #253d32; }
 .hr-page { --hr-space: clamp(2.75rem, 6.5vw, 7rem); }
 .hr-wrap, .hr-header-inner { --hr-content-width: 112rem; }
+
+.wrap:is(.hr-wrap, .hr-header-inner) {
+  width: min(calc(100% - 2 * var(--hr-edge)), var(--hr-content-width));
+  padding-inline: 0;
+}
+
+.hr-editorial-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 1.5rem;
+}
+
+.hr-editorial-split > * { min-width: 0; }
+.hr-editorial-split > .hospitality-picture { display: block; }
+
+@media (max-width: 720px) {
+  .hr-editorial-split { grid-template-columns: minmax(0, 1fr); }
+}
 .hr-button { border-radius: 5px; }
 .hr-section-heading { align-items: end; }
 .hr-page .hr-section-heading h2 { font-size: clamp(2.2rem, 4.8vw, 4.45rem); }
