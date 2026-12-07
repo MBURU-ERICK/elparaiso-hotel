@@ -57,6 +57,7 @@ export default function StaffDashboard() {
     [CalendarDays, 'Confirmed guest reservations', accepted?.filter(row => row.status === 'confirmed').length, '/staff/guest-reservations?status=confirmed'],
     [BedDouble, 'Guest stays arriving', stays?.filter(row => row.status === 'confirmed' && row.start_date === day).length, '/staff/guest-reservations'],
     [BedDouble, 'Guest stays departing', stays?.filter(row => row.status === 'checked_in' && row.end_date === day).length, '/staff/guest-reservations'],
+    [CalendarDays, 'Upcoming conferences', !property || property.has_conference ? conferences?.length : null, '/staff/guest-reservations?service=conference'],
     [Star, 'Feedback awaiting moderation', data?.reviews?.count, '/staff/reviews'],
     [FolderOpen, 'Published resources', data?.resources?.count, '/staff/resources'],
     [Wallet, 'Unpaid guest invoices', data?.inbox?.outstanding == null ? null : data.inbox.unpaid_invoices, '/staff/customers'],

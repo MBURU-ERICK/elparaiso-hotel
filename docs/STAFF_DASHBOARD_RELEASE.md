@@ -27,6 +27,15 @@ The resource table shows property, service, document type, status and latest rev
 
 Modern feedback includes filters, verified-stay indicators, rating distribution, analytics, CSV export, reports, moderation reasons and management responses. Only staff with Django's property manage action can moderate. Legacy review tabs remain available for historical data. Verification status remains server-owned.
 
+## Verification
+
+- ESLint, JavaScript tests, the production build, static SEO checks and the build asset manifest passed under Node 24.22.3. The project has no configured type checker.
+- A local Chromium run used intercepted API fixtures for login, property switching, booking visibility, the resource draft and publish workflow, PDF download, permanent URL, moderation, failed-request recovery, duplicate submissions and mobile navigation. The resource editor fit at 320, 390, 768, 1024, 1440 and 1920 px. Axe found zero WCAG A/AA violations on the tested mobile review screen.
+- Eighty Django tests passed against disposable SQLite and temporary storage. Coverage included resource publication and draft isolation, QR preservation, PDF upload and generation, property permissions, guest feedback, bookings, gallery and facilities. A wider SQLite run also identified five booking concurrency and database-constraint tests that require the supported production-class database.
+- The Taste Skill public-site gate remains open. The first pass flagged small dashboard links, muted text and active navigation, which were adjusted. It also requires a full-screen hero, single-section screens, promotional visuals and a closing call to action. The dashboard keeps its compact navigation and operational panels.
+
+Run the browser test against a local Vite server with `npm run test:staff:browser`. Install Playwright and Chromium in the test environment or set `PLAYWRIGHT_MODULE` to an installed Playwright module path. The default URL is `http://127.0.0.1:5190`. Set `STAFF_TEST_ORIGIN` to test another local port. Set `AXE_SCRIPT` to an installed axe-core script to include accessibility assertions. The browser test intercepts all API calls.
+
 ## Known release limits
 
 - The available aggregate APIs omit total private-stay occupancy, date-range revenue and a cross-module staff audit timeline. The overview therefore provides dated booking activity, existing hotel totals and approved invoice totals. Staff notifications and audit-history modules need dedicated API support.
