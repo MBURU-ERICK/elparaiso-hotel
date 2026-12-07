@@ -1,0 +1,11 @@
+{
+ "page": null,
+ "url": "http://127.0.0.1:5178/reviews",
+ "root": null,
+ "kind": "place",
+ "category": "Hotel and resort guest resources",
+ "primary": "Download PDF",
+ "rounds": 3,
+ "start": "2026-12-05T19:36:02.023Z",
+ "by": "gate.mjs --start"
+}

@@ -1,34 +1,25 @@
 {
- "start": "2026-12-03T23:39:13.352Z",
- "round": 3,
+ "start": "2026-12-05T19:36:02.023Z",
+ "round": 2,
  "idle": 0,
  "errors": 0,
- "status": "open",
+ "status": "fail",
  "history": [
   {
-   "at": "2026-12-03T23:45:59.802Z",
+   "at": "2026-12-05T19:37:43.951Z",
    "mode": "manual",
    "status": "fail",
-   "fails": 49,
+   "fails": 25,
    "round": 1,
    "reused": false,
    "stopHookActive": false
   },
   {
-   "at": "2026-12-03T23:49:43.638Z",
+   "at": "2026-12-05T19:39:22.569Z",
    "mode": "manual",
    "status": "fail",
-   "fails": 42,
+   "fails": 30,
    "round": 2,
-   "reused": false,
-   "stopHookActive": false
-  },
-  {
-   "at": "2026-12-03T23:52:38.365Z",
-   "mode": "manual",
-   "status": "open",
-   "fails": 39,
-   "round": 3,
    "reused": false,
    "stopHookActive": false
   }
@@ -36,117 +27,31 @@
  "max": 3,
  "marker": {
   "page": null,
-  "url": "http://127.0.0.1:5174/elparaiso-hotel",
+  "url": "http://127.0.0.1:5178/reviews",
   "root": null,
   "kind": "place",
-  "category": "Hotel rooms and conferences",
-  "primary": "Book a room",
+  "category": "Hotel and resort guest resources",
+  "primary": "Download PDF",
   "rounds": 3,
-  "start": "2026-12-03T23:39:13.352Z",
+  "start": "2026-12-05T19:36:02.023Z",
   "by": "gate.mjs --start"
  },
  "manual": true,
- "roundKey": "490f40e60a870aaf:da39a3ee",
+ "roundKey": "f4aa4d40314e647d:da39a3ee",
  "roundFree": false,
  "idleFree": false,
  "blockKey": null,
- "fp": "490f40e60a870aaf",
- "page": "http://127.0.0.1:5174/elparaiso-hotel",
+ "fp": "f4aa4d40314e647d",
+ "page": "http://127.0.0.1:5178/reviews",
  "found": {
   "fails": [
    {
-    "check": "scroll-reveal",
-    "where": "div.hr-journal-grid > article.hr-editorial-card.hr-editorial-card--feature > a > div.hr-editorial-card-media",
-    "msg": "starts an animation (0.7 s) the moment it is scrolled into view (an IntersectionObserver)",
-    "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
-    "widths": [
-     1440,
-     390
-    ],
-    "from": "consistency",
-    "ids": [
-     "scroll-reveal"
-    ],
-    "wheres": [
-     "div.hr-journal-grid > article.hr-editorial-card.hr-editorial-card--feature > a > div.hr-editorial-card-media"
-    ]
-   },
-   {
-    "check": "no-visual",
-    "where": "section#reserve \"Plan your stay\"",
-    "msg": "no picture, effect or mock in this section; a feature section needs a visual",
-    "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
-    "widths": [
-     1440,
-     390
-    ],
-    "from": "consistency",
-    "ids": [
-     "no-visual"
-    ],
-    "wheres": [
-     "section#reserve \"Plan your stay\""
-    ]
-   },
-   {
-    "check": "no-visual",
-    "where": "div#page-content > main.hr-page.hr-cinematic > section.hr-wrap.hr-section:nth-of-type(4) \"In photographs\"",
-    "msg": "no picture, effect or mock in this section; a feature section needs a visual",
-    "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
-    "widths": [
-     1440,
-     390
-    ],
-    "from": "consistency",
-    "ids": [
-     "no-visual"
-    ],
-    "wheres": [
-     "div#page-content > main.hr-page.hr-cinematic > section.hr-wrap.hr-section:nth-of-type(4) \"In photographs\""
-    ]
-   },
-   {
-    "check": "no-visual",
-    "where": "div#page-content > main.hr-page.hr-cinematic > section.hr-wrap.hr-section:nth-of-type(5) \"Find us in Rumuruti\"",
-    "msg": "no picture, effect or mock in this section; a feature section needs a visual",
-    "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
-    "widths": [
-     1440,
-     390
-    ],
-    "from": "consistency",
-    "ids": [
-     "no-visual"
-    ],
-    "wheres": [
-     "div#page-content > main.hr-page.hr-cinematic > section.hr-wrap.hr-section:nth-of-type(5) \"Find us in Rumuruti\""
-    ]
-   },
-   {
-    "check": "text-only",
-    "where": "div#page-content > main.hr-page.hr-cinematic > section.hr-booking-band:nth-of-type(6) \"Plan your visit\"",
-    "msg": "the closing section is only text: no picture, icon, mock or effect in it",
-    "fix": "give the section a visual: a photograph that fits, the real icons, or a UI fragment on a ground",
-    "widths": [
-     1440,
-     390
-    ],
-    "from": "consistency",
-    "ids": [
-     "text-only"
-    ],
-    "wheres": [
-     "div#page-content > main.hr-page.hr-cinematic > section.hr-booking-band:nth-of-type(6) \"Plan your visit\""
-    ]
-   },
-   {
     "check": "button-styles",
     "where": "(one screen)",
-    "msg": "4 button styles on one screen: square, fill #e5cea0 (\"Book a Room\"); square, outline #223d31 (\"Get directions and contact details\"); square, outline #ffffff (\"Contact Elparaiso\"); soft, fill #edf3ec, outline #cfb783 (\"Hotel guide\"); the odd ones out: \"Contact Elparaiso\", \"Hotel guide\"",
+    "msg": "3 button styles on one screen: soft, fill #223d31 (\"Submit review\"); soft, fill #e5cea0 (\"Reserve\"); soft, fill #edf3ec, outline #cfb783 (\"Hotel guide\"); the odd one out: \"Hotel guide\"",
     "fix": "one primary and one secondary button: one shape, one height per size, one label size",
     "widths": [
-     1440,
-     390
+     1440
     ],
     "from": "consistency",
     "ids": [
@@ -159,7 +64,7 @@
    {
     "check": "button-styles",
     "where": "(the page)",
-    "msg": "5 button styles on the page: square, fill #f3e0b6 x4 (\"Book a Room\"); square, fill #162019, outline #fffdf7 x1 (\"Discover the rooms\"); square, outline #223d31 x1 (\"Get directions and contact details\"); square, outline #ffffff x1 (\"Contact Elparaiso\"); soft, fill #edf3ec, outline #cfb783 x1 (\"Hotel guide\")",
+    "msg": "3 button styles on the page: soft, fill #e5cea0 x1 (\"Reserve\"); soft, fill #223d31 x2 (\"Write a review\"); soft, fill #edf3ec, outline #cfb783 x1 (\"Hotel guide\")",
     "fix": "one primary and one secondary button: one shape, one height per size, one label size",
     "widths": [
      1440,
@@ -174,57 +79,9 @@
     ]
    },
    {
-    "check": "copy-headings",
-    "where": "article.hr-editorial-card.hr-editorial-card--supporting > a > div.hr-editorial-card-copy > h3 \"Bar & Lounge\"",
-    "msg": "\"Bar & Lounge\" names no product, part, place or section (2 headings like it; at most one brand line per page) (and 1 more like it: \"In photographs\")",
-    "fix": "name the thing in every heading: the product, a part, the place or a section noun",
-    "widths": [
-     1440
-    ],
-    "from": "consistency",
-    "ids": [
-     "copy-headings"
-    ],
-    "wheres": [
-     "article.hr-editorial-card.hr-editorial-card--supporting > a > div.hr-editorial-card-copy > h3 \"Bar & Lounge\""
-    ]
-   },
-   {
-    "check": "top-stagger",
-    "where": "section#explore > div.hr-journal-grid \"Rooms in Rumuruti Explore accommodation,\"",
-    "msg": "2 boxes side by side start at different heights (+0, +501px)",
-    "fix": "align the tops of the boxes in the row (one floor, one ceiling)",
-    "widths": [
-     1440
-    ],
-    "from": "consistency",
-    "ids": [
-     "top-stagger"
-    ],
-    "wheres": [
-     "section#explore > div.hr-journal-grid \"Rooms in Rumuruti Explore accommodation,\""
-    ]
-   },
-   {
-    "check": "off-grid",
-    "where": "section#explore > div.hr-journal-intro > p \"Settle in for the night, come by for a m\"",
-    "msg": "left edge at 872.5px, 9.5px off a common edge of its section at 882px (6 elements, like h3)",
-    "fix": "move it onto the page margin, or the column edge its section uses",
-    "widths": [
-     1440
-    ],
-    "from": "consistency",
-    "ids": [
-     "off-grid"
-    ],
-    "wheres": [
-     "section#explore > div.hr-journal-intro > p \"Settle in for the night, come by for a m\""
-    ]
-   },
-   {
     "check": "off-grid",
     "where": "footer.hr-footer > div.hr-wrap > div.hr-footer-bottom > a:nth-of-type(1) \"Guest account\"",
-    "msg": "left edge at 710px, 23px off a common edge of its section at 733px (4 elements, like a:nth-of-type(3))",
+    "msg": "left edge at 728px, 5px off a common edge of its section at 733px (6 elements, like a:nth-of-type(5))",
     "fix": "move it onto the page margin, or the column edge its section uses",
     "widths": [
      1440
@@ -238,8 +95,24 @@
     ]
    },
    {
+    "check": "photo-upscale",
+    "where": "main.hr-page.review-journal > section.review-hero.hr-wrap > picture.hospitality-picture > img \"img: A made-up guest bed at Elparaiso Ho\"",
+    "msg": "hotel-1200.webp: 662x441 shown at 669x633, blown up 1.44x",
+    "fix": "use a source at least as wide as the picture is shown (twice that for sharp screens)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "photo-upscale"
+    ],
+    "wheres": [
+     "main.hr-page.review-journal > section.review-hero.hr-wrap > picture.hospitality-picture > img \"img: A made-up guest bed at Elparaiso Ho\""
+    ]
+   },
+   {
     "check": "phone-number",
-    "where": "div.hr-wrap > div.hr-footer-top > div:nth-of-type(2) > a:nth-of-type(1) \"0185888500\"",
+    "where": "div.hr-footer-top > div.hr-footer-locations > section:nth-of-type(1) > a:nth-of-type(2) \"0185888500\"",
     "msg": "a phone number after its label: \"0185888500\"; a visitor can dial it and reach a stranger (and in the same element: \"tel:+254185888500\")",
     "fix": "drop the number and its tel: link (a \"Request a call\" form may stand in), unless the brief gives the number",
     "widths": [
@@ -250,7 +123,7 @@
      "phone-number"
     ],
     "wheres": [
-     "div.hr-wrap > div.hr-footer-top > div:nth-of-type(2) > a:nth-of-type(1) \"0185888500\""
+     "div.hr-footer-top > div.hr-footer-locations > section:nth-of-type(1) > a:nth-of-type(2) \"0185888500\""
     ]
    },
    {
@@ -286,26 +159,9 @@
     ]
    },
    {
-    "check": "section-tile",
-    "where": "section#reserve \"Plan your stay\"",
-    "msg": "the section is 379px tall (0.42 screens at 1440x900), shorter than the screen: its tile (the screen from its top) shows 379px of it and 521px of the next section, its heading \"In photographs\" on screen",
-    "fix": "set every section after the hero to one screen or two (height: calc(var(--h,1) * 100vh)) and fit its content above --padb",
-    "widths": [
-     1440,
-     390
-    ],
-    "from": "consistency",
-    "ids": [
-     "section-tile"
-    ],
-    "wheres": [
-     "section#reserve \"Plan your stay\""
-    ]
-   },
-   {
     "check": "focus-visible",
-    "where": "section#explore > div.hr-journal-grid:nth-of-type(2) > article.hr-editorial-card.hr-editorial-card--feature:nth-of-type(1) > a \"A made-up guest bed at Elparaiso Hotel R\"",
-    "msg": "Tab stop 22, a \"A made-up guest bed at Elparaiso Hotel Rooms in Ru\": the focus lands on something you cannot see",
+    "where": "main.hr-page.review-journal > section.hr-wrap.hr-section:nth-of-type(2) > nav.hr-actions > a.hr-text-link:nth-of-type(1) \"Elparaiso Hotel reviews\"",
+    "msg": "Tab stop 12, a \"Elparaiso Hotel reviews\": the focus lands on something you cannot see",
     "fix": "keep the kit's ring (system.css :focus-visible, 2px in --action, there at once); a control that hides itself shows on focus",
     "widths": [
      1440
@@ -315,55 +171,7 @@
      "focus-visible"
     ],
     "wheres": [
-     "section#explore > div.hr-journal-grid:nth-of-type(2) > article.hr-editorial-card.hr-editorial-card--feature:nth-of-type(1) > a \"A made-up guest bed at Elparaiso Hotel R\""
-    ]
-   },
-   {
-    "check": "focus-visible",
-    "where": "section#explore > div.hr-journal-grid:nth-of-type(2) > article.hr-editorial-card.hr-editorial-card--landscape:nth-of-type(3) > a \"A table set for a meal at Elparaiso Hote\"",
-    "msg": "Tab stop 24, a \"A table set for a meal at Elparaiso Hotel At the h\": the focus lands on something you cannot see",
-    "fix": "keep the kit's ring (system.css :focus-visible, 2px in --action, there at once); a control that hides itself shows on focus",
-    "widths": [
-     1440
-    ],
-    "from": "consistency",
-    "ids": [
-     "focus-visible"
-    ],
-    "wheres": [
-     "section#explore > div.hr-journal-grid:nth-of-type(2) > article.hr-editorial-card.hr-editorial-card--landscape:nth-of-type(3) > a \"A table set for a meal at Elparaiso Hote\""
-    ]
-   },
-   {
-    "check": "focus-visible",
-    "where": "section#explore > div.hr-journal-grid:nth-of-type(2) > article.hr-editorial-card.hr-editorial-card--supporting:nth-of-type(4) > a \"Bar & Lounge Continue your visit in the \"",
-    "msg": "Tab stop 25, a \"Bar & Lounge Continue your visit in the hotel bar \": the focus lands on something you cannot see",
-    "fix": "keep the kit's ring (system.css :focus-visible, 2px in --action, there at once); a control that hides itself shows on focus",
-    "widths": [
-     1440
-    ],
-    "from": "consistency",
-    "ids": [
-     "focus-visible"
-    ],
-    "wheres": [
-     "section#explore > div.hr-journal-grid:nth-of-type(2) > article.hr-editorial-card.hr-editorial-card--supporting:nth-of-type(4) > a \"Bar & Lounge Continue your visit in the \""
-    ]
-   },
-   {
-    "check": "focus-visible",
-    "where": "div.hr-wrap > form.hr-booking-widget > label:nth-of-type(1) > select \"Elparaiso Hotel Caanan Resort\"",
-    "msg": "Tab stop 26, select \"Elparaiso Hotel Caanan Resort\": the focus lands on something you cannot see",
-    "fix": "keep the kit's ring (system.css :focus-visible, 2px in --action, there at once); a control that hides itself shows on focus",
-    "widths": [
-     1440
-    ],
-    "from": "consistency",
-    "ids": [
-     "focus-visible"
-    ],
-    "wheres": [
-     "div.hr-wrap > form.hr-booking-widget > label:nth-of-type(1) > select \"Elparaiso Hotel Caanan Resort\""
+     "main.hr-page.review-journal > section.hr-wrap.hr-section:nth-of-type(2) > nav.hr-actions > a.hr-text-link:nth-of-type(1) \"Elparaiso Hotel reviews\""
     ]
    },
    {
@@ -383,27 +191,41 @@
     ]
    },
    {
-    "check": "section-height",
-    "where": "div#page-content > main.hr-page.hr-cinematic > section.hr-booking-band:nth-of-type(6) \"Plan your visitBook a RoomContact Elpara\"",
-    "msg": "the section is 302px tall (0.3 screens), 598px short of one screen (900px): every section after the hero is one screen or two, 2px either way (SR-2)",
-    "fix": "set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit",
+    "check": "hero-screen",
+    "where": "div#page-content > main.hr-page.review-journal > section.review-hero.hr-wrap \"Elparaiso Hotel & Caanan ResortThrough o\"",
+    "msg": "the hero ends at 882px on a 900px screen, 18px above the fold: it ends at the fold, 1px either way (SR-1)",
+    "fix": "make the hero exactly one screen (height: 100svh, its content fitted inside), never taller or shorter",
     "widths": [
      1440
     ],
     "from": "consistency",
     "ids": [
-     "section-height"
+     "hero-screen"
     ],
     "wheres": [
-     "div#page-content > main.hr-page.hr-cinematic > section.hr-booking-band:nth-of-type(6) \"Plan your visitBook a RoomContact Elpara\"",
-     "div#page-content > main.hr-page.hr-cinematic > section.hr-wrap.hr-section:nth-of-type(5) \"Find us in RumurutiElparaiso Hotel, Rumu\"",
-     "div#page-content > main.hr-page.hr-cinematic > section.hr-wrap.hr-section:nth-of-type(4) \"In photographsThe Elparaiso galleryView \""
+     "div#page-content > main.hr-page.review-journal > section.review-hero.hr-wrap \"Elparaiso Hotel & Caanan ResortThrough o\""
+    ]
+   },
+   {
+    "check": "hero-screen",
+    "where": "div#page-content > main.hr-page.review-journal > section.hr-wrap.hr-section:nth-of-type(2) \"Guest reviewsElparaiso Hotel reviewsCaan\"",
+    "msg": "18px of the next section shows on the first screen (from 882px on a 900px screen): nothing below the hero shows at load (SR-1)",
+    "fix": "end the hero at the fold so nothing of the next section shows at load (hero height: 100svh)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "hero-screen"
+    ],
+    "wheres": [
+     "div#page-content > main.hr-page.review-journal > section.hr-wrap.hr-section:nth-of-type(2) \"Guest reviewsElparaiso Hotel reviewsCaan\""
     ]
    },
    {
     "check": "section-height",
     "where": "div#root > div.guest-experience.hotel-elegance > footer.hr-footer \"Elparaiso Hotel & Caanan ResortPropertie\"",
-    "msg": "the section is 343px tall (0.4 screens), 557px short of one screen (900px): every section after the hero is one screen or two, 2px either way (SR-2)",
+    "msg": "the section is 527px tall (0.6 screens), 373px short of one screen (900px): every section after the hero is one screen or two, 2px either way (SR-2)",
     "fix": "set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit",
     "widths": [
      1440
@@ -417,41 +239,42 @@
     ]
    },
    {
-    "check": "section-air",
-    "where": "div#page-content > main.hr-page.hr-cinematic > section.hr-wrap.hr-section:nth-of-type(5) \"Find us in RumurutiElparaiso Hotel, Rumu\"",
-    "msg": "the content fills 25.9% of the section's height (98 of 378px): 55% or more (40% WARN) (SR-3)",
-    "fix": "fill the section to 55%: more content, a picture or a background layer, or merge it into the section above as its last block",
+    "check": "section-height",
+    "where": "div#page-content > main.hr-page.review-journal > section.hr-wrap.hr-section:nth-of-type(2) \"Guest reviewsElparaiso Hotel reviewsCaan\"",
+    "msg": "the section is 572px tall (0.6 screens), 328px short of one screen (900px): every section after the hero is one screen or two, 2px either way (SR-2)",
+    "fix": "set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit",
     "widths": [
      1440
     ],
     "from": "consistency",
     "ids": [
-     "section-air"
+     "section-height"
     ],
     "wheres": [
-     "div#page-content > main.hr-page.hr-cinematic > section.hr-wrap.hr-section:nth-of-type(5) \"Find us in RumurutiElparaiso Hotel, Rumu\""
+     "div#page-content > main.hr-page.review-journal > section.hr-wrap.hr-section:nth-of-type(2) \"Guest reviewsElparaiso Hotel reviewsCaan\"",
+     "div#page-content > main.hr-page.review-journal > section.review-hero.hr-wrap \"Elparaiso Hotel & Caanan ResortThrough o\""
     ]
    },
    {
-    "check": "section-air",
-    "where": "div#page-content > main.hr-page.hr-cinematic > section.hr-booking-band:nth-of-type(6) \"Plan your visitBook a RoomContact Elpara\"",
-    "msg": "the content fills 31.7% of the section's height (96 of 302px): 55% or more (40% WARN) (SR-3)",
-    "fix": "fill the section to 55%: more content, a picture or a background layer, or merge it into the section above as its last block",
+    "check": "section-height",
+    "where": "section#write-review \"Share your experienceYour feedback helps\"",
+    "msg": "the section is 958px tall (1.1 screens), 58px over one screen (900px): every section after the hero is one screen or two, 2px either way (SR-2)",
+    "fix": "set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit",
     "widths": [
      1440
     ],
     "from": "consistency",
     "ids": [
-     "section-air"
+     "section-height"
     ],
     "wheres": [
-     "div#page-content > main.hr-page.hr-cinematic > section.hr-booking-band:nth-of-type(6) \"Plan your visitBook a RoomContact Elpara\""
+     "section#write-review \"Share your experienceYour feedback helps\""
     ]
    },
    {
     "check": "one-section",
-    "where": "div#page-content > main.hr-page.hr-cinematic > section.hr-wrap.hr-section:nth-of-type(5) > h2 \"Find us in Rumuruti\"",
-    "msg": "the screen at scroll 3058px (the top of section 4) shows 378px of section 5 and the heading of section 5 whole and the content of 2 sections, over 24px each beside section 4: a screen shows one section (another may peek 8px, 24px WARN) (SR-4)",
+    "where": "section#write-review > div > h2 \"Share your experience\"",
+    "msg": "the screen at scroll 900px (stride 1) shows 346px of section 3 and the heading of section 3 whole and the content of 2 sections, over 24px each beside section 2: a screen shows one section (another may peek 8px, 24px WARN) (SR-4)",
     "fix": "make each section exactly one screen or two, so a screen shows one section and no neighbour peeks",
     "widths": [
      1440
@@ -461,13 +284,13 @@
      "one-section"
     ],
     "wheres": [
-     "div#page-content > main.hr-page.hr-cinematic > section.hr-wrap.hr-section:nth-of-type(5) > h2 \"Find us in Rumuruti\""
+     "section#write-review > div > h2 \"Share your experience\""
     ]
    },
    {
     "check": "one-section",
-    "where": "section#reserve > div.hr-wrap > div.hr-section-heading > h2 \"Plan your stay\"",
-    "msg": "the screen at scroll 2679px (the top of section 3) shows 303px of section 3 and the heading of section 3 whole and the content of 2 sections, over 24px each beside section 4: a screen shows one section (another may peek 8px, 24px WARN) (SR-4)",
+    "where": "div.hr-wrap > div.hr-footer-top > nav:nth-of-type(1) > h2 \"Properties\"",
+    "msg": "the screen at scroll 1800px (stride 2) shows 288px of section 4 and the heading of section 4 whole and the content of 2 sections, over 24px each beside section 3: a screen shows one section (another may peek 8px, 24px WARN) (and 3 more like it: scroll 2067px, scroll 76px, scroll 0px) (SR-4)",
     "fix": "make each section exactly one screen or two, so a screen shows one section and no neighbour peeks",
     "widths": [
      1440
@@ -477,14 +300,14 @@
      "one-section"
     ],
     "wheres": [
-     "section#reserve > div.hr-wrap > div.hr-section-heading > h2 \"Plan your stay\""
+     "div.hr-wrap > div.hr-footer-top > nav:nth-of-type(1) > h2 \"Properties\""
     ]
    },
    {
     "check": "one-section",
-    "where": "main.hr-page.hr-cinematic > section.hr-booking-band:nth-of-type(6) > div.hr-wrap.hr-section-heading > h2 \"Plan your visit\"",
-    "msg": "the screen at scroll 3731px (the top of section 6) shows 302px of section 6 and the heading of section 6 whole and the content of 2 sections, over 24px each beside section 7: a screen shows one section (another may peek 8px, 24px WARN) (and 3 more like it: scroll 2700px, scroll 3600px, scroll 1800px) (SR-4)",
-    "fix": "make each section exactly one screen or two, so a screen shows one section and no neighbour peeks",
+    "where": "main.hr-page.review-journal > section.hr-wrap.hr-section:nth-of-type(2) > div.review-results > p.review-empty \"Be the first to share your experience.\"",
+    "msg": "a band: a box 92% of the section wide on a ground of its own that holds the heading or the intro: the section's own ground is the band (SR-4)",
+    "fix": "put every block of <main> in a <section>, and give a band its own section instead of a ground inside one",
     "widths": [
      1440
     ],
@@ -493,13 +316,13 @@
      "one-section"
     ],
     "wheres": [
-     "main.hr-page.hr-cinematic > section.hr-booking-band:nth-of-type(6) > div.hr-wrap.hr-section-heading > h2 \"Plan your visit\""
+     "main.hr-page.review-journal > section.hr-wrap.hr-section:nth-of-type(2) > div.review-results > p.review-empty \"Be the first to share your experience.\""
     ]
    },
    {
     "check": "one-heading",
     "where": "div.hr-wrap > div.hr-footer-top > nav:nth-of-type(2) > h2 \"Plan a visit\"",
-    "msg": "the section holds 3 h2 headings: one per section, first in its .wrap (SR-5)",
+    "msg": "the section holds 4 h2 headings: one per section, first in its .wrap (SR-5)",
     "fix": "give each section one h2, first in its .wrap, and the hero only its h1",
     "widths": [
      1440
@@ -514,8 +337,8 @@
    },
    {
     "check": "one-heading",
-    "where": "div#page-content > main.hr-page.hr-cinematic > section.hr-wrap.hr-section:nth-of-type(4) > h2 \"In photographs\"",
-    "msg": "headings of two sections show whole on one screen at 20 of 75 scroll positions (26.7%; at scroll 2400, 2450, 2500, 2550px), here with \"Plan your stay\": at most 3% on a desktop (SR-5)",
+    "where": "section#write-review > div > h2 \"Share your experience\"",
+    "msg": "headings of two sections show whole on one screen at 2 of 42 scroll positions (4.8%; at scroll 850, 900px), here with \"Guest reviews\": at most 3% on a desktop (SR-5)",
     "fix": "make the sections one screen tall so their headings sit a screen apart and two never share one",
     "widths": [
      1440
@@ -525,12 +348,12 @@
      "one-heading"
     ],
     "wheres": [
-     "div#page-content > main.hr-page.hr-cinematic > section.hr-wrap.hr-section:nth-of-type(4) > h2 \"In photographs\""
+     "section#write-review > div > h2 \"Share your experience\""
     ]
    },
    {
     "check": "container-edges",
-    "where": "div#root > div.guest-experience.hotel-elegance > header.hr-header.hr-header--overlay \"OverviewRoomsConference HallRestaurantBa\"",
+    "where": "div#root > div.guest-experience.hotel-elegance > header.hr-header \"StayDiningConferencesExperiencesReviewsP\"",
     "msg": "the nav's content runs 58px from the left and 58px from the right (read from its outermost blocks: no .wrap): the margin is 64-120px at 1440px (one container, equal margins, 2px either way) (SR-6)",
     "fix": "use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone",
     "widths": [
@@ -541,13 +364,13 @@
      "container-edges"
     ],
     "wheres": [
-     "div#root > div.guest-experience.hotel-elegance > header.hr-header.hr-header--overlay \"OverviewRoomsConference HallRestaurantBa\""
+     "div#root > div.guest-experience.hotel-elegance > header.hr-header \"StayDiningConferencesExperiencesReviewsP\""
     ]
    },
    {
     "check": "container-edges",
-    "where": "div#page-content > main.hr-page.hr-cinematic > section.hr-cinema \"Elparaiso Hotel · RumurutiA room of your\"",
-    "msg": "the content of section 1 runs 58px from the left and 58px from the right (read from its outermost blocks: no .wrap): the margin is 64-120px at 1440px (one container, equal margins, 2px either way) (and 6 more like it: \"A stay in RumurutiSettle\", \"Plan your stayChoose a p\", \"In photographsThe Elpara\") (SR-6)",
+    "where": "div#page-content > main.hr-page.review-journal > section.review-hero.hr-wrap \"Elparaiso Hotel & Caanan ResortThrough o\"",
+    "msg": "the content of section 1 runs 58px from the left and 58px from the right (read from its outermost blocks: no .wrap): the margin is 64-120px at 1440px (one container, equal margins, 2px either way) (and 3 more like it: \"Guest reviewsElparaiso H\", \"Share your experienceYou\", \"Elparaiso Hotel & Caanan\") (SR-6)",
     "fix": "use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone",
     "widths": [
      1440
@@ -557,12 +380,12 @@
      "container-edges"
     ],
     "wheres": [
-     "div#page-content > main.hr-page.hr-cinematic > section.hr-cinema \"Elparaiso Hotel · RumurutiA room of your\""
+     "div#page-content > main.hr-page.review-journal > section.review-hero.hr-wrap \"Elparaiso Hotel & Caanan ResortThrough o\""
     ]
    },
    {
     "check": "container-edges",
-    "where": "div#root \"Skip to contentOverviewRoomsConference H\"",
+    "where": "div#root \"Skip to contentStayDiningConferencesExpe\"",
     "msg": "a <div> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (SR-6)",
     "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
     "widths": [
@@ -573,12 +396,12 @@
      "container-edges"
     ],
     "wheres": [
-     "div#root \"Skip to contentOverviewRoomsConference H\""
+     "div#root \"Skip to contentStayDiningConferencesExpe\""
     ]
    },
    {
     "check": "container-edges",
-    "where": "div.hr-wrap > div.hr-footer-top > div:nth-of-type(2) > h2 \"Elparaiso Hotel enquiries\"",
+    "where": "div.hr-footer-top > div.hr-footer-locations > section:nth-of-type(1) > h2 \"Visit Elparaiso\"",
     "msg": "the h2 starts 973px right of the container's left: every h1 and h2 starts on it, 2px either way (SR-6)",
     "fix": "start the text on the container's left, or on the one split line every split shares",
     "widths": [
@@ -589,13 +412,13 @@
      "container-edges"
     ],
     "wheres": [
-     "div.hr-wrap > div.hr-footer-top > div:nth-of-type(2) > h2 \"Elparaiso Hotel enquiries\""
+     "div.hr-footer-top > div.hr-footer-locations > section:nth-of-type(1) > h2 \"Visit Elparaiso\""
     ]
    },
    {
     "check": "container-edges",
-    "where": "div.hr-wrap > div.hr-footer-top > nav:nth-of-type(2) > h2 \"Plan a visit\"",
-    "msg": "the h2 starts 675px right of the container's left: every h1 and h2 starts on it, 2px either way (and 1 more like it: \"Properties\") (SR-6)",
+    "where": "div.hr-footer-top > div.hr-footer-locations > section:nth-of-type(2) > h2 \"Visit Caanan\"",
+    "msg": "the h2 starts 973px right of the container's left: every h1 and h2 starts on it, 2px either way (and 4 more like it: \"Plan a visit\", x 713, \"Properties\") (SR-6)",
     "fix": "start the text on the container's left, or on the one split line every split shares",
     "widths": [
      1440
@@ -605,13 +428,13 @@
      "container-edges"
     ],
     "wheres": [
-     "div.hr-wrap > div.hr-footer-top > nav:nth-of-type(2) > h2 \"Plan a visit\""
+     "div.hr-footer-top > div.hr-footer-locations > section:nth-of-type(2) > h2 \"Visit Caanan\""
     ]
    },
    {
     "check": "container-edges",
-    "where": "div.hr-journal-grid > article.hr-editorial-card.hr-editorial-card--feature > a > div.hr-editorial-card-media",
-    "msg": "a box over half the container wide runs 58-809px, not on the container's lines at 58-1382px (SR-6)",
+    "where": "main.hr-page.review-journal > section.review-hero.hr-wrap > picture.hospitality-picture > img \"A made-up guest bed at Elparaiso Hotel\"",
+    "msg": "a <img> over half the container wide runs 713-1382px, not on the container's lines at 58-1382px (SR-6)",
     "fix": "run the picture or box from the container's left line to its right line, or put it in a row or a split",
     "widths": [
      1440
@@ -621,13 +444,13 @@
      "container-edges"
     ],
     "wheres": [
-     "div.hr-journal-grid > article.hr-editorial-card.hr-editorial-card--feature > a > div.hr-editorial-card-media"
+     "main.hr-page.review-journal > section.review-hero.hr-wrap > picture.hospitality-picture > img \"A made-up guest bed at Elparaiso Hotel\""
     ]
    },
    {
     "check": "container-edges",
-    "where": "div.hr-journal-grid > article.hr-editorial-card.hr-editorial-card--feature > a > div.hr-editorial-card-copy \"Rooms in RumurutiExplore accommodation, \"",
-    "msg": "a box over half the container wide runs 58-809px, not on the container's lines at 58-1382px (and 2 more like it: div.hr-journal-grid > article.hr-editorial-card.hr-editorial-card--landscape > a > div.hr-editorial-card-media, \"At the hotel tableExplor\") (SR-6)",
+    "where": "section#write-review > form.review-form > label:nth-of-type(1) > input",
+    "msg": "a box over half the container wide runs 713-1382px, not on the container's lines at 58-1382px (and 1 more like it: section#write-review > form.review-form > label:nth-of-type(2) > textarea) (SR-6)",
     "fix": "run the picture or box from the container's left line to its right line, or put it in a row or a split",
     "widths": [
      1440
@@ -637,13 +460,29 @@
      "container-edges"
     ],
     "wheres": [
-     "div.hr-journal-grid > article.hr-editorial-card.hr-editorial-card--feature > a > div.hr-editorial-card-copy \"Rooms in RumurutiExplore accommodation, \""
+     "section#write-review > form.review-form > label:nth-of-type(1) > input"
+    ]
+   },
+   {
+    "check": "hero-fill",
+    "where": "div#page-content > main.hr-page.review-journal > section.hr-wrap.hr-section:nth-of-type(2) \"Guest reviews\"",
+    "msg": "the next section shows on the first screen: it starts at 671px on a 844px screen (the hero ends at 629px)",
+    "fix": "let the hero fill the first screen alone (min-height: 100svh, less above it): nothing of the next section on load",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "hero-fill"
+    ],
+    "wheres": [
+     "div#page-content > main.hr-page.review-journal > section.hr-wrap.hr-section:nth-of-type(2) \"Guest reviews\""
     ]
    },
    {
     "check": "nav-covers",
     "where": "div#root > div.guest-experience.hotel-elegance > details.whatsapp-float.hotel-whatsapp-picker \"WhatsApp usWhatsApp Director: 0724 502 8\"",
-    "msg": "sits on top of the text \"Tell us about your meeting, the number o\" while the page scrolls: part of the line shows beside it",
+    "msg": "sits on top of the text \"Keep contact details, booking references\" while the page scrolls: part of the line shows beside it",
     "fix": "make the fixed nav one opaque band across the whole screen, or let it scroll away with the page",
     "widths": [
      390
@@ -657,20 +496,19 @@
     ]
    },
    {
-    "check": "collide",
-    "where": "div#root > div.guest-experience.hotel-elegance > header.hr-header.hr-header--overlay \"Elparaiso , switch property Reserve\"",
-    "msg": "at the top of the page the fixed bar covers the picture \"img: hotel-portrait-480.webp\": nothing scrolls it out from under the bar",
-    "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)",
+    "check": "off-grid",
+    "where": "form.review-form > fieldset.review-star-input > div > label:nth-of-type(5) \"5 stars\"",
+    "msg": "left edge at 222.5px, 19.5px off a common edge of its section at 203px (4 elements, like label:nth-of-type(2))",
+    "fix": "move it onto the page margin, or the column edge its section uses",
     "widths": [
-     390,
-     320
+     390
     ],
     "from": "consistency",
     "ids": [
-     "collide"
+     "off-grid"
     ],
     "wheres": [
-     "div#root > div.guest-experience.hotel-elegance > header.hr-header.hr-header--overlay \"Elparaiso , switch property Reserve\""
+     "form.review-form > fieldset.review-star-input > div > label:nth-of-type(5) \"5 stars\""
     ]
    },
    {
@@ -695,7 +533,7 @@
    {
     "check": "assets",
     "where": "(the page)",
-    "msg": "the data file https://api.elparaisohotelltd.com/api/website-metrics/ did not load (ERR_FAILED)",
+    "msg": "the data file http://127.0.0.1:8017/api/website-metrics/ did not load (400)",
     "fix": "fix the path, or remove the reference",
     "widths": [
      1440
@@ -703,9 +541,50 @@
     "from": "consistency"
    },
    {
+    "check": "nav",
+    "where": "header.hr-header > div.hr-header-inner > div.hr-header-actions > a.hr-header-account",
+    "msg": "the nav is lopsided: its last item ends 12px inside the content's edge (1382px), while its first starts on the other edge",
+    "fix": "start the nav's first item and end its last on the content's two edges",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "text-only",
+    "where": "div#page-content > main.hr-page.review-journal > section.hr-wrap.hr-section:nth-of-type(2) \"Guest reviews\"",
+    "msg": "the section is only text: no picture, icon, mock or effect in it",
+    "fix": "give the section a visual: a photograph that fits, the real icons, or a UI fragment on a ground",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-headings",
+    "where": "section#write-review > div > h2 \"Share your experience\"",
+    "msg": "\"Share your experience\" names no product, part, place or section (the one brand line a page may have)",
+    "fix": "name the thing in every heading: the product, a part, the place or a section noun",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-buttons",
+    "where": "main.hr-page.review-journal > section.review-hero.hr-wrap > div > a.hr-button \"Write a review\"",
+    "msg": "\"Write a review\" does not start with a verb (book, buy, try, start, get, see...) (and 1 more like it: \"Submit review\")",
+    "fix": "label buttons with a verb and what the visitor gets (\"Book a room\", \"Start free trial\")",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
     "check": "copy-actions",
-    "where": "main.hr-page.hr-cinematic > section.hr-wrap.hr-section:nth-of-type(5) > div > a.hr-button.hr-button--outline \"Get directions and contact details\"",
-    "msg": "2 labels for one target /elparaiso-hotel/contact: \"Get directions and contact details\", \"Contact Elparaiso\"",
+    "where": "(the page)",
+    "msg": "the main action \"Download PDF\" does not read word for word the same in the nav or hero and the closing section",
     "fix": "few actions, one wording: at most 2 in the hero, the main action word for word in nav, hero and close",
     "widths": [
      1440
@@ -713,61 +592,8 @@
     "from": "consistency"
    },
    {
-    "check": "section-gaps",
-    "where": "div#page-content > main.hr-page.hr-cinematic > section.hr-cinema / section#explore",
-    "msg": "132px between these sections, -40% against the median 219px",
-    "fix": "use one gap between sections (all within 25% of each other)",
-    "widths": [
-     1440,
-     390
-    ],
-    "from": "consistency"
-   },
-   {
-    "check": "section-gaps",
-    "where": "div#page-content > main.hr-page.hr-cinematic > section.hr-wrap.hr-section:nth-of-type(4) / div#page-content > main.hr-page.hr-cinematic > section.hr-wrap.hr-section:nth-of-type(5)",
-    "msg": "321px between these sections, +47% against the median 219px",
-    "fix": "use one gap between sections (all within 25% of each other)",
-    "widths": [
-     1440,
-     390
-    ],
-    "from": "consistency"
-   },
-   {
-    "check": "section-gaps",
-    "where": "section#explore / section#reserve",
-    "msg": "uneven space at the edge of a band: 175px outside its edge, 74px inside it (the space on either side of a change of ground reads as one gap only when the two match)",
-    "fix": "use one gap between sections (all within 25% of each other)",
-    "widths": [
-     1440,
-     390
-    ],
-    "from": "consistency"
-   },
-   {
-    "check": "section-gaps",
-    "where": "section#reserve / div#page-content > main.hr-page.hr-cinematic > section.hr-wrap.hr-section:nth-of-type(4)",
-    "msg": "uneven space at the edge of a band: 133px outside its edge, 86px inside it (the space on either side of a change of ground reads as one gap only when the two match)",
-    "fix": "use one gap between sections (all within 25% of each other)",
-    "widths": [
-     1440
-    ],
-    "from": "consistency"
-   },
-   {
-    "check": "section-gaps",
-    "where": "div#page-content > main.hr-page.hr-cinematic > section.hr-wrap.hr-section:nth-of-type(5) / div#page-content > main.hr-page.hr-cinematic > section.hr-booking-band:nth-of-type(6)",
-    "msg": "uneven space at the edge of a band: 133px outside its edge, 74px inside it (the space on either side of a change of ground reads as one gap only when the two match)",
-    "fix": "use one gap between sections (all within 25% of each other)",
-    "widths": [
-     1440
-    ],
-    "from": "consistency"
-   },
-   {
     "check": "nav-family",
-    "where": "div#root > div.guest-experience.hotel-elegance > header.hr-header.hr-header--overlay",
+    "where": "div#root > div.guest-experience.hotel-elegance > header.hr-header",
     "msg": "the nav's links come in 2 sizes (13, 16px)",
     "fix": "keep one nav on every screen: the same bar, fill, links and type",
     "widths": [
@@ -777,19 +603,9 @@
     "from": "consistency"
    },
    {
-    "check": "stranded-action",
-    "where": "section.hr-booking-band:nth-of-type(6) > div.hr-wrap.hr-section-heading > div.hr-actions > a.hr-button.hr-button--light \"Book a Room\"",
-    "msg": "stands 558px across from the nearest text of its block (\"Plan your visit\") (and 1 more like it: \"Contact Elparaiso\")",
-    "fix": "put the button under or beside the text it belongs to",
-    "widths": [
-     1440
-    ],
-    "from": "consistency"
-   },
-   {
     "check": "one-screen",
-    "where": "div#page-content > main.hr-page.hr-cinematic > section.hr-wrap.hr-section:nth-of-type(4) \"In photographs\"",
-    "msg": "1 section is shorter than the screen, so the next one's heading or picture shows with it: \"In photographs\" is 522px of the 824px under the nav, and \"Find us in Rumuruti\" shows below it",
+    "where": "div#page-content > main.hr-page.review-journal > section.hr-wrap.hr-section:nth-of-type(2) \"Guest reviews\"",
+    "msg": "1 section is shorter than the screen, so the next one's heading or picture shows with it: \"Guest reviews\" is 572px of the 824px under the nav, and \"Share your experience\" shows below it",
     "fix": "give each section the screen (min-height: 100svh less the nav, its content centred), or join two short ones into one",
     "widths": [
      1440
@@ -808,7 +624,7 @@
    },
    {
     "check": "form-fields",
-    "where": "section#reserve > div.hr-wrap > form.hr-booking-widget",
+    "where": "section#write-review > form.review-form",
     "msg": "the form has no status line (role=\"status\"): sending, sent and errors are never read out",
     "fix": "give each field its type, autocomplete and inputmode, never block paste or disable the button before a submit, and add the status line (references/system.md, Forms)",
     "widths": [
@@ -817,126 +633,41 @@
     "from": "consistency"
    },
    {
-    "check": "section-air",
-    "where": "div#page-content > main.hr-page.hr-cinematic > section.hr-wrap.hr-section:nth-of-type(4) \"In photographsThe Elparaiso galleryView \"",
-    "msg": "the content fills 46.9% of the section's height (245 of 522px): 55% or more (40% WARN) (SR-3)",
-    "fix": "fill the section to 55%: more content, a picture or a background layer, or merge it into the section above as its last block",
+    "check": "tap-size",
+    "where": "div#root > div.guest-experience.hotel-elegance > div.help-chat > button.help-toggle \"Hotel guide\"",
+    "msg": "a 86x28px tap target: under the 44px a phone needs",
+    "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box",
     "widths": [
-     1440
+     390,
+     320
     ],
     "from": "consistency"
    },
    {
-    "check": "button-styles",
-    "where": "main.hr-page.hr-cinematic > section.hr-wrap.hr-section:nth-of-type(5) > div > a.hr-button.hr-button--outline \"Get directions and contact details\"",
-    "msg": "on the phone 5 buttons run the full width of their column, but  \"Get directions and contact det\" is 293px of 358px: one action in two sizes",
-    "fix": "give every button the same width rule on the phone: all full width, or all at their own width",
+    "check": "fold-cut",
+    "where": "h2#review-journal-title \"Guest reviews\"",
+    "msg": "a 36px line is sliced by the bottom of the first screen (40px of it below the fold)",
+    "fix": "size the hero so the heading ends above the fold, or starts below it",
     "widths": [
-     390
+     320
     ],
     "from": "consistency"
    }
   ],
   "crashed": [],
   "seconds": {
-   "consistency": 120,
+   "consistency": 84,
    "layout": 14
   }
  },
  "open": [
   {
-   "check": "scroll-reveal",
-   "where": "div.hr-journal-grid > article.hr-editorial-card.hr-editorial-card--feature > a > div.hr-editorial-card-media",
-   "msg": "starts an animation (0.7 s) the moment it is scrolled into view (an IntersectionObserver)",
-   "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view",
-   "widths": [
-    1440,
-    390
-   ],
-   "from": "consistency",
-   "ids": [
-    "scroll-reveal"
-   ],
-   "wheres": [
-    "div.hr-journal-grid > article.hr-editorial-card.hr-editorial-card--feature > a > div.hr-editorial-card-media"
-   ]
-  },
-  {
-   "check": "no-visual",
-   "where": "section#reserve \"Plan your stay\"",
-   "msg": "no picture, effect or mock in this section; a feature section needs a visual",
-   "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
-   "widths": [
-    1440,
-    390
-   ],
-   "from": "consistency",
-   "ids": [
-    "no-visual"
-   ],
-   "wheres": [
-    "section#reserve \"Plan your stay\""
-   ]
-  },
-  {
-   "check": "no-visual",
-   "where": "div#page-content > main.hr-page.hr-cinematic > section.hr-wrap.hr-section:nth-of-type(4) \"In photographs\"",
-   "msg": "no picture, effect or mock in this section; a feature section needs a visual",
-   "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
-   "widths": [
-    1440,
-    390
-   ],
-   "from": "consistency",
-   "ids": [
-    "no-visual"
-   ],
-   "wheres": [
-    "div#page-content > main.hr-page.hr-cinematic > section.hr-wrap.hr-section:nth-of-type(4) \"In photographs\""
-   ]
-  },
-  {
-   "check": "no-visual",
-   "where": "div#page-content > main.hr-page.hr-cinematic > section.hr-wrap.hr-section:nth-of-type(5) \"Find us in Rumuruti\"",
-   "msg": "no picture, effect or mock in this section; a feature section needs a visual",
-   "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
-   "widths": [
-    1440,
-    390
-   ],
-   "from": "consistency",
-   "ids": [
-    "no-visual"
-   ],
-   "wheres": [
-    "div#page-content > main.hr-page.hr-cinematic > section.hr-wrap.hr-section:nth-of-type(5) \"Find us in Rumuruti\""
-   ]
-  },
-  {
-   "check": "text-only",
-   "where": "div#page-content > main.hr-page.hr-cinematic > section.hr-booking-band:nth-of-type(6) \"Plan your visit\"",
-   "msg": "the closing section is only text: no picture, icon, mock or effect in it",
-   "fix": "give the section a visual: a photograph that fits, the real icons, or a UI fragment on a ground",
-   "widths": [
-    1440,
-    390
-   ],
-   "from": "consistency",
-   "ids": [
-    "text-only"
-   ],
-   "wheres": [
-    "div#page-content > main.hr-page.hr-cinematic > section.hr-booking-band:nth-of-type(6) \"Plan your visit\""
-   ]
-  },
-  {
    "check": "button-styles",
    "where": "(one screen)",
-   "msg": "4 button styles on one screen: square, fill #e5cea0 (\"Book a Room\"); square, outline #223d31 (\"Get directions and contact details\"); square, outline #ffffff (\"Contact Elparaiso\"); soft, fill #edf3ec, outline #cfb783 (\"Hotel guide\"); the odd ones out: \"Contact Elparaiso\", \"Hotel guide\"",
+   "msg": "3 button styles on one screen: soft, fill #223d31 (\"Submit review\"); soft, fill #e5cea0 (\"Reserve\"); soft, fill #edf3ec, outline #cfb783 (\"Hotel guide\"); the odd one out: \"Hotel guide\"",
    "fix": "one primary and one secondary button: one shape, one height per size, one label size",
    "widths": [
-    1440,
-    390
+    1440
    ],
    "from": "consistency",
    "ids": [
@@ -949,7 +680,7 @@
   {
    "check": "button-styles",
    "where": "(the page)",
-   "msg": "5 button styles on the page: square, fill #f3e0b6 x4 (\"Book a Room\"); square, fill #162019, outline #fffdf7 x1 (\"Discover the rooms\"); square, outline #223d31 x1 (\"Get directions and contact details\"); square, outline #ffffff x1 (\"Contact Elparaiso\"); soft, fill #edf3ec, outline #cfb783 x1 (\"Hotel guide\")",
+   "msg": "3 button styles on the page: soft, fill #e5cea0 x1 (\"Reserve\"); soft, fill #223d31 x2 (\"Write a review\"); soft, fill #edf3ec, outline #cfb783 x1 (\"Hotel guide\")",
    "fix": "one primary and one secondary button: one shape, one height per size, one label size",
    "widths": [
     1440,
@@ -964,57 +695,9 @@
    ]
   },
   {
-   "check": "copy-headings",
-   "where": "article.hr-editorial-card.hr-editorial-card--supporting > a > div.hr-editorial-card-copy > h3 \"Bar & Lounge\"",
-   "msg": "\"Bar & Lounge\" names no product, part, place or section (2 headings like it; at most one brand line per page) (and 1 more like it: \"In photographs\")",
-   "fix": "name the thing in every heading: the product, a part, the place or a section noun",
-   "widths": [
-    1440
-   ],
-   "from": "consistency",
-   "ids": [
-    "copy-headings"
-   ],
-   "wheres": [
-    "article.hr-editorial-card.hr-editorial-card--supporting > a > div.hr-editorial-card-copy > h3 \"Bar & Lounge\""
-   ]
-  },
-  {
-   "check": "top-stagger",
-   "where": "section#explore > div.hr-journal-grid \"Rooms in Rumuruti Explore accommodation,\"",
-   "msg": "2 boxes side by side start at different heights (+0, +501px)",
-   "fix": "align the tops of the boxes in the row (one floor, one ceiling)",
-   "widths": [
-    1440
-   ],
-   "from": "consistency",
-   "ids": [
-    "top-stagger"
-   ],
-   "wheres": [
-    "section#explore > div.hr-journal-grid \"Rooms in Rumuruti Explore accommodation,\""
-   ]
-  },
-  {
-   "check": "off-grid",
-   "where": "section#explore > div.hr-journal-intro > p \"Settle in for the night, come by for a m\"",
-   "msg": "left edge at 872.5px, 9.5px off a common edge of its section at 882px (6 elements, like h3)",
-   "fix": "move it onto the page margin, or the column edge its section uses",
-   "widths": [
-    1440
-   ],
-   "from": "consistency",
-   "ids": [
-    "off-grid"
-   ],
-   "wheres": [
-    "section#explore > div.hr-journal-intro > p \"Settle in for the night, come by for a m\""
-   ]
-  },
-  {
    "check": "off-grid",
    "where": "footer.hr-footer > div.hr-wrap > div.hr-footer-bottom > a:nth-of-type(1) \"Guest account\"",
-   "msg": "left edge at 710px, 23px off a common edge of its section at 733px (4 elements, like a:nth-of-type(3))",
+   "msg": "left edge at 728px, 5px off a common edge of its section at 733px (6 elements, like a:nth-of-type(5))",
    "fix": "move it onto the page margin, or the column edge its section uses",
    "widths": [
     1440
@@ -1028,8 +711,24 @@
    ]
   },
   {
+   "check": "photo-upscale",
+   "where": "main.hr-page.review-journal > section.review-hero.hr-wrap > picture.hospitality-picture > img \"img: A made-up guest bed at Elparaiso Ho\"",
+   "msg": "hotel-1200.webp: 662x441 shown at 669x633, blown up 1.44x",
+   "fix": "use a source at least as wide as the picture is shown (twice that for sharp screens)",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "photo-upscale"
+   ],
+   "wheres": [
+    "main.hr-page.review-journal > section.review-hero.hr-wrap > picture.hospitality-picture > img \"img: A made-up guest bed at Elparaiso Ho\""
+   ]
+  },
+  {
    "check": "phone-number",
-   "where": "div.hr-wrap > div.hr-footer-top > div:nth-of-type(2) > a:nth-of-type(1) \"0185888500\"",
+   "where": "div.hr-footer-top > div.hr-footer-locations > section:nth-of-type(1) > a:nth-of-type(2) \"0185888500\"",
    "msg": "a phone number after its label: \"0185888500\"; a visitor can dial it and reach a stranger (and in the same element: \"tel:+254185888500\")",
    "fix": "drop the number and its tel: link (a \"Request a call\" form may stand in), unless the brief gives the number",
    "widths": [
@@ -1040,7 +739,7 @@
     "phone-number"
    ],
    "wheres": [
-    "div.hr-wrap > div.hr-footer-top > div:nth-of-type(2) > a:nth-of-type(1) \"0185888500\""
+    "div.hr-footer-top > div.hr-footer-locations > section:nth-of-type(1) > a:nth-of-type(2) \"0185888500\""
    ]
   },
   {
@@ -1076,26 +775,9 @@
    ]
   },
   {
-   "check": "section-tile",
-   "where": "section#reserve \"Plan your stay\"",
-   "msg": "the section is 379px tall (0.42 screens at 1440x900), shorter than the screen: its tile (the screen from its top) shows 379px of it and 521px of the next section, its heading \"In photographs\" on screen",
-   "fix": "set every section after the hero to one screen or two (height: calc(var(--h,1) * 100vh)) and fit its content above --padb",
-   "widths": [
-    1440,
-    390
-   ],
-   "from": "consistency",
-   "ids": [
-    "section-tile"
-   ],
-   "wheres": [
-    "section#reserve \"Plan your stay\""
-   ]
-  },
-  {
    "check": "focus-visible",
-   "where": "section#explore > div.hr-journal-grid:nth-of-type(2) > article.hr-editorial-card.hr-editorial-card--feature:nth-of-type(1) > a \"A made-up guest bed at Elparaiso Hotel R\"",
-   "msg": "Tab stop 22, a \"A made-up guest bed at Elparaiso Hotel Rooms in Ru\": the focus lands on something you cannot see",
+   "where": "main.hr-page.review-journal > section.hr-wrap.hr-section:nth-of-type(2) > nav.hr-actions > a.hr-text-link:nth-of-type(1) \"Elparaiso Hotel reviews\"",
+   "msg": "Tab stop 12, a \"Elparaiso Hotel reviews\": the focus lands on something you cannot see",
    "fix": "keep the kit's ring (system.css :focus-visible, 2px in --action, there at once); a control that hides itself shows on focus",
    "widths": [
     1440
@@ -1105,55 +787,7 @@
     "focus-visible"
    ],
    "wheres": [
-    "section#explore > div.hr-journal-grid:nth-of-type(2) > article.hr-editorial-card.hr-editorial-card--feature:nth-of-type(1) > a \"A made-up guest bed at Elparaiso Hotel R\""
-   ]
-  },
-  {
-   "check": "focus-visible",
-   "where": "section#explore > div.hr-journal-grid:nth-of-type(2) > article.hr-editorial-card.hr-editorial-card--landscape:nth-of-type(3) > a \"A table set for a meal at Elparaiso Hote\"",
-   "msg": "Tab stop 24, a \"A table set for a meal at Elparaiso Hotel At the h\": the focus lands on something you cannot see",
-   "fix": "keep the kit's ring (system.css :focus-visible, 2px in --action, there at once); a control that hides itself shows on focus",
-   "widths": [
-    1440
-   ],
-   "from": "consistency",
-   "ids": [
-    "focus-visible"
-   ],
-   "wheres": [
-    "section#explore > div.hr-journal-grid:nth-of-type(2) > article.hr-editorial-card.hr-editorial-card--landscape:nth-of-type(3) > a \"A table set for a meal at Elparaiso Hote\""
-   ]
-  },
-  {
-   "check": "focus-visible",
-   "where": "section#explore > div.hr-journal-grid:nth-of-type(2) > article.hr-editorial-card.hr-editorial-card--supporting:nth-of-type(4) > a \"Bar & Lounge Continue your visit in the \"",
-   "msg": "Tab stop 25, a \"Bar & Lounge Continue your visit in the hotel bar \": the focus lands on something you cannot see",
-   "fix": "keep the kit's ring (system.css :focus-visible, 2px in --action, there at once); a control that hides itself shows on focus",
-   "widths": [
-    1440
-   ],
-   "from": "consistency",
-   "ids": [
-    "focus-visible"
-   ],
-   "wheres": [
-    "section#explore > div.hr-journal-grid:nth-of-type(2) > article.hr-editorial-card.hr-editorial-card--supporting:nth-of-type(4) > a \"Bar & Lounge Continue your visit in the \""
-   ]
-  },
-  {
-   "check": "focus-visible",
-   "where": "div.hr-wrap > form.hr-booking-widget > label:nth-of-type(1) > select \"Elparaiso Hotel Caanan Resort\"",
-   "msg": "Tab stop 26, select \"Elparaiso Hotel Caanan Resort\": the focus lands on something you cannot see",
-   "fix": "keep the kit's ring (system.css :focus-visible, 2px in --action, there at once); a control that hides itself shows on focus",
-   "widths": [
-    1440
-   ],
-   "from": "consistency",
-   "ids": [
-    "focus-visible"
-   ],
-   "wheres": [
-    "div.hr-wrap > form.hr-booking-widget > label:nth-of-type(1) > select \"Elparaiso Hotel Caanan Resort\""
+    "main.hr-page.review-journal > section.hr-wrap.hr-section:nth-of-type(2) > nav.hr-actions > a.hr-text-link:nth-of-type(1) \"Elparaiso Hotel reviews\""
    ]
   },
   {
@@ -1173,27 +807,41 @@
    ]
   },
   {
-   "check": "section-height",
-   "where": "div#page-content > main.hr-page.hr-cinematic > section.hr-booking-band:nth-of-type(6) \"Plan your visitBook a RoomContact Elpara\"",
-   "msg": "the section is 302px tall (0.3 screens), 598px short of one screen (900px): every section after the hero is one screen or two, 2px either way (SR-2)",
-   "fix": "set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit",
+   "check": "hero-screen",
+   "where": "div#page-content > main.hr-page.review-journal > section.review-hero.hr-wrap \"Elparaiso Hotel & Caanan ResortThrough o\"",
+   "msg": "the hero ends at 882px on a 900px screen, 18px above the fold: it ends at the fold, 1px either way (SR-1)",
+   "fix": "make the hero exactly one screen (height: 100svh, its content fitted inside), never taller or shorter",
    "widths": [
     1440
    ],
    "from": "consistency",
    "ids": [
-    "section-height"
+    "hero-screen"
    ],
    "wheres": [
-    "div#page-content > main.hr-page.hr-cinematic > section.hr-booking-band:nth-of-type(6) \"Plan your visitBook a RoomContact Elpara\"",
-    "div#page-content > main.hr-page.hr-cinematic > section.hr-wrap.hr-section:nth-of-type(5) \"Find us in RumurutiElparaiso Hotel, Rumu\"",
-    "div#page-content > main.hr-page.hr-cinematic > section.hr-wrap.hr-section:nth-of-type(4) \"In photographsThe Elparaiso galleryView \""
+    "div#page-content > main.hr-page.review-journal > section.review-hero.hr-wrap \"Elparaiso Hotel & Caanan ResortThrough o\""
+   ]
+  },
+  {
+   "check": "hero-screen",
+   "where": "div#page-content > main.hr-page.review-journal > section.hr-wrap.hr-section:nth-of-type(2) \"Guest reviewsElparaiso Hotel reviewsCaan\"",
+   "msg": "18px of the next section shows on the first screen (from 882px on a 900px screen): nothing below the hero shows at load (SR-1)",
+   "fix": "end the hero at the fold so nothing of the next section shows at load (hero height: 100svh)",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "hero-screen"
+   ],
+   "wheres": [
+    "div#page-content > main.hr-page.review-journal > section.hr-wrap.hr-section:nth-of-type(2) \"Guest reviewsElparaiso Hotel reviewsCaan\""
    ]
   },
   {
    "check": "section-height",
    "where": "div#root > div.guest-experience.hotel-elegance > footer.hr-footer \"Elparaiso Hotel & Caanan ResortPropertie\"",
-   "msg": "the section is 343px tall (0.4 screens), 557px short of one screen (900px): every section after the hero is one screen or two, 2px either way (SR-2)",
+   "msg": "the section is 527px tall (0.6 screens), 373px short of one screen (900px): every section after the hero is one screen or two, 2px either way (SR-2)",
    "fix": "set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit",
    "widths": [
     1440
@@ -1207,41 +855,42 @@
    ]
   },
   {
-   "check": "section-air",
-   "where": "div#page-content > main.hr-page.hr-cinematic > section.hr-wrap.hr-section:nth-of-type(5) \"Find us in RumurutiElparaiso Hotel, Rumu\"",
-   "msg": "the content fills 25.9% of the section's height (98 of 378px): 55% or more (40% WARN) (SR-3)",
-   "fix": "fill the section to 55%: more content, a picture or a background layer, or merge it into the section above as its last block",
+   "check": "section-height",
+   "where": "div#page-content > main.hr-page.review-journal > section.hr-wrap.hr-section:nth-of-type(2) \"Guest reviewsElparaiso Hotel reviewsCaan\"",
+   "msg": "the section is 572px tall (0.6 screens), 328px short of one screen (900px): every section after the hero is one screen or two, 2px either way (SR-2)",
+   "fix": "set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit",
    "widths": [
     1440
    ],
    "from": "consistency",
    "ids": [
-    "section-air"
+    "section-height"
    ],
    "wheres": [
-    "div#page-content > main.hr-page.hr-cinematic > section.hr-wrap.hr-section:nth-of-type(5) \"Find us in RumurutiElparaiso Hotel, Rumu\""
+    "div#page-content > main.hr-page.review-journal > section.hr-wrap.hr-section:nth-of-type(2) \"Guest reviewsElparaiso Hotel reviewsCaan\"",
+    "div#page-content > main.hr-page.review-journal > section.review-hero.hr-wrap \"Elparaiso Hotel & Caanan ResortThrough o\""
    ]
   },
   {
-   "check": "section-air",
-   "where": "div#page-content > main.hr-page.hr-cinematic > section.hr-booking-band:nth-of-type(6) \"Plan your visitBook a RoomContact Elpara\"",
-   "msg": "the content fills 31.7% of the section's height (96 of 302px): 55% or more (40% WARN) (SR-3)",
-   "fix": "fill the section to 55%: more content, a picture or a background layer, or merge it into the section above as its last block",
+   "check": "section-height",
+   "where": "section#write-review \"Share your experienceYour feedback helps\"",
+   "msg": "the section is 958px tall (1.1 screens), 58px over one screen (900px): every section after the hero is one screen or two, 2px either way (SR-2)",
+   "fix": "set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit",
    "widths": [
     1440
    ],
    "from": "consistency",
    "ids": [
-    "section-air"
+    "section-height"
    ],
    "wheres": [
-    "div#page-content > main.hr-page.hr-cinematic > section.hr-booking-band:nth-of-type(6) \"Plan your visitBook a RoomContact Elpara\""
+    "section#write-review \"Share your experienceYour feedback helps\""
    ]
   },
   {
    "check": "one-section",
-   "where": "div#page-content > main.hr-page.hr-cinematic > section.hr-wrap.hr-section:nth-of-type(5) > h2 \"Find us in Rumuruti\"",
-   "msg": "the screen at scroll 3058px (the top of section 4) shows 378px of section 5 and the heading of section 5 whole and the content of 2 sections, over 24px each beside section 4: a screen shows one section (another may peek 8px, 24px WARN) (SR-4)",
+   "where": "section#write-review > div > h2 \"Share your experience\"",
+   "msg": "the screen at scroll 900px (stride 1) shows 346px of section 3 and the heading of section 3 whole and the content of 2 sections, over 24px each beside section 2: a screen shows one section (another may peek 8px, 24px WARN) (SR-4)",
    "fix": "make each section exactly one screen or two, so a screen shows one section and no neighbour peeks",
    "widths": [
     1440
@@ -1251,13 +900,13 @@
     "one-section"
    ],
    "wheres": [
-    "div#page-content > main.hr-page.hr-cinematic > section.hr-wrap.hr-section:nth-of-type(5) > h2 \"Find us in Rumuruti\""
+    "section#write-review > div > h2 \"Share your experience\""
    ]
   },
   {
    "check": "one-section",
-   "where": "section#reserve > div.hr-wrap > div.hr-section-heading > h2 \"Plan your stay\"",
-   "msg": "the screen at scroll 2679px (the top of section 3) shows 303px of section 3 and the heading of section 3 whole and the content of 2 sections, over 24px each beside section 4: a screen shows one section (another may peek 8px, 24px WARN) (SR-4)",
+   "where": "div.hr-wrap > div.hr-footer-top > nav:nth-of-type(1) > h2 \"Properties\"",
+   "msg": "the screen at scroll 1800px (stride 2) shows 288px of section 4 and the heading of section 4 whole and the content of 2 sections, over 24px each beside section 3: a screen shows one section (another may peek 8px, 24px WARN) (and 3 more like it: scroll 2067px, scroll 76px, scroll 0px) (SR-4)",
    "fix": "make each section exactly one screen or two, so a screen shows one section and no neighbour peeks",
    "widths": [
     1440
@@ -1267,14 +916,14 @@
     "one-section"
    ],
    "wheres": [
-    "section#reserve > div.hr-wrap > div.hr-section-heading > h2 \"Plan your stay\""
+    "div.hr-wrap > div.hr-footer-top > nav:nth-of-type(1) > h2 \"Properties\""
    ]
   },
   {
    "check": "one-section",
-   "where": "main.hr-page.hr-cinematic > section.hr-booking-band:nth-of-type(6) > div.hr-wrap.hr-section-heading > h2 \"Plan your visit\"",
-   "msg": "the screen at scroll 3731px (the top of section 6) shows 302px of section 6 and the heading of section 6 whole and the content of 2 sections, over 24px each beside section 7: a screen shows one section (another may peek 8px, 24px WARN) (and 3 more like it: scroll 2700px, scroll 3600px, scroll 1800px) (SR-4)",
-   "fix": "make each section exactly one screen or two, so a screen shows one section and no neighbour peeks",
+   "where": "main.hr-page.review-journal > section.hr-wrap.hr-section:nth-of-type(2) > div.review-results > p.review-empty \"Be the first to share your experience.\"",
+   "msg": "a band: a box 92% of the section wide on a ground of its own that holds the heading or the intro: the section's own ground is the band (SR-4)",
+   "fix": "put every block of <main> in a <section>, and give a band its own section instead of a ground inside one",
    "widths": [
     1440
    ],
@@ -1283,13 +932,13 @@
     "one-section"
    ],
    "wheres": [
-    "main.hr-page.hr-cinematic > section.hr-booking-band:nth-of-type(6) > div.hr-wrap.hr-section-heading > h2 \"Plan your visit\""
+    "main.hr-page.review-journal > section.hr-wrap.hr-section:nth-of-type(2) > div.review-results > p.review-empty \"Be the first to share your experience.\""
    ]
   },
   {
    "check": "one-heading",
    "where": "div.hr-wrap > div.hr-footer-top > nav:nth-of-type(2) > h2 \"Plan a visit\"",
-   "msg": "the section holds 3 h2 headings: one per section, first in its .wrap (SR-5)",
+   "msg": "the section holds 4 h2 headings: one per section, first in its .wrap (SR-5)",
    "fix": "give each section one h2, first in its .wrap, and the hero only its h1",
    "widths": [
     1440
@@ -1304,8 +953,8 @@
   },
   {
    "check": "one-heading",
-   "where": "div#page-content > main.hr-page.hr-cinematic > section.hr-wrap.hr-section:nth-of-type(4) > h2 \"In photographs\"",
-   "msg": "headings of two sections show whole on one screen at 20 of 75 scroll positions (26.7%; at scroll 2400, 2450, 2500, 2550px), here with \"Plan your stay\": at most 3% on a desktop (SR-5)",
+   "where": "section#write-review > div > h2 \"Share your experience\"",
+   "msg": "headings of two sections show whole on one screen at 2 of 42 scroll positions (4.8%; at scroll 850, 900px), here with \"Guest reviews\": at most 3% on a desktop (SR-5)",
    "fix": "make the sections one screen tall so their headings sit a screen apart and two never share one",
    "widths": [
     1440
@@ -1315,12 +964,12 @@
     "one-heading"
    ],
    "wheres": [
-    "div#page-content > main.hr-page.hr-cinematic > section.hr-wrap.hr-section:nth-of-type(4) > h2 \"In photographs\""
+    "section#write-review > div > h2 \"Share your experience\""
    ]
   },
   {
    "check": "container-edges",
-   "where": "div#root > div.guest-experience.hotel-elegance > header.hr-header.hr-header--overlay \"OverviewRoomsConference HallRestaurantBa\"",
+   "where": "div#root > div.guest-experience.hotel-elegance > header.hr-header \"StayDiningConferencesExperiencesReviewsP\"",
    "msg": "the nav's content runs 58px from the left and 58px from the right (read from its outermost blocks: no .wrap): the margin is 64-120px at 1440px (one container, equal margins, 2px either way) (SR-6)",
    "fix": "use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone",
    "widths": [
@@ -1331,13 +980,13 @@
     "container-edges"
    ],
    "wheres": [
-    "div#root > div.guest-experience.hotel-elegance > header.hr-header.hr-header--overlay \"OverviewRoomsConference HallRestaurantBa\""
+    "div#root > div.guest-experience.hotel-elegance > header.hr-header \"StayDiningConferencesExperiencesReviewsP\""
    ]
   },
   {
    "check": "container-edges",
-   "where": "div#page-content > main.hr-page.hr-cinematic > section.hr-cinema \"Elparaiso Hotel · RumurutiA room of your\"",
-   "msg": "the content of section 1 runs 58px from the left and 58px from the right (read from its outermost blocks: no .wrap): the margin is 64-120px at 1440px (one container, equal margins, 2px either way) (and 6 more like it: \"A stay in RumurutiSettle\", \"Plan your stayChoose a p\", \"In photographsThe Elpara\") (SR-6)",
+   "where": "div#page-content > main.hr-page.review-journal > section.review-hero.hr-wrap \"Elparaiso Hotel & Caanan ResortThrough o\"",
+   "msg": "the content of section 1 runs 58px from the left and 58px from the right (read from its outermost blocks: no .wrap): the margin is 64-120px at 1440px (one container, equal margins, 2px either way) (and 3 more like it: \"Guest reviewsElparaiso H\", \"Share your experienceYou\", \"Elparaiso Hotel & Caanan\") (SR-6)",
    "fix": "use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone",
    "widths": [
     1440
@@ -1347,12 +996,12 @@
     "container-edges"
    ],
    "wheres": [
-    "div#page-content > main.hr-page.hr-cinematic > section.hr-cinema \"Elparaiso Hotel · RumurutiA room of your\""
+    "div#page-content > main.hr-page.review-journal > section.review-hero.hr-wrap \"Elparaiso Hotel & Caanan ResortThrough o\""
    ]
   },
   {
    "check": "container-edges",
-   "where": "div#root \"Skip to contentOverviewRoomsConference H\"",
+   "where": "div#root \"Skip to contentStayDiningConferencesExpe\"",
    "msg": "a <div> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (SR-6)",
    "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
    "widths": [
@@ -1363,12 +1012,12 @@
     "container-edges"
    ],
    "wheres": [
-    "div#root \"Skip to contentOverviewRoomsConference H\""
+    "div#root \"Skip to contentStayDiningConferencesExpe\""
    ]
   },
   {
    "check": "container-edges",
-   "where": "div.hr-wrap > div.hr-footer-top > div:nth-of-type(2) > h2 \"Elparaiso Hotel enquiries\"",
+   "where": "div.hr-footer-top > div.hr-footer-locations > section:nth-of-type(1) > h2 \"Visit Elparaiso\"",
    "msg": "the h2 starts 973px right of the container's left: every h1 and h2 starts on it, 2px either way (SR-6)",
    "fix": "start the text on the container's left, or on the one split line every split shares",
    "widths": [
@@ -1379,13 +1028,13 @@
     "container-edges"
    ],
    "wheres": [
-    "div.hr-wrap > div.hr-footer-top > div:nth-of-type(2) > h2 \"Elparaiso Hotel enquiries\""
+    "div.hr-footer-top > div.hr-footer-locations > section:nth-of-type(1) > h2 \"Visit Elparaiso\""
    ]
   },
   {
    "check": "container-edges",
-   "where": "div.hr-wrap > div.hr-footer-top > nav:nth-of-type(2) > h2 \"Plan a visit\"",
-   "msg": "the h2 starts 675px right of the container's left: every h1 and h2 starts on it, 2px either way (and 1 more like it: \"Properties\") (SR-6)",
+   "where": "div.hr-footer-top > div.hr-footer-locations > section:nth-of-type(2) > h2 \"Visit Caanan\"",
+   "msg": "the h2 starts 973px right of the container's left: every h1 and h2 starts on it, 2px either way (and 4 more like it: \"Plan a visit\", x 713, \"Properties\") (SR-6)",
    "fix": "start the text on the container's left, or on the one split line every split shares",
    "widths": [
     1440
@@ -1395,13 +1044,13 @@
     "container-edges"
    ],
    "wheres": [
-    "div.hr-wrap > div.hr-footer-top > nav:nth-of-type(2) > h2 \"Plan a visit\""
+    "div.hr-footer-top > div.hr-footer-locations > section:nth-of-type(2) > h2 \"Visit Caanan\""
    ]
   },
   {
    "check": "container-edges",
-   "where": "div.hr-journal-grid > article.hr-editorial-card.hr-editorial-card--feature > a > div.hr-editorial-card-media",
-   "msg": "a box over half the container wide runs 58-809px, not on the container's lines at 58-1382px (SR-6)",
+   "where": "main.hr-page.review-journal > section.review-hero.hr-wrap > picture.hospitality-picture > img \"A made-up guest bed at Elparaiso Hotel\"",
+   "msg": "a <img> over half the container wide runs 713-1382px, not on the container's lines at 58-1382px (SR-6)",
    "fix": "run the picture or box from the container's left line to its right line, or put it in a row or a split",
    "widths": [
     1440
@@ -1411,13 +1060,13 @@
     "container-edges"
    ],
    "wheres": [
-    "div.hr-journal-grid > article.hr-editorial-card.hr-editorial-card--feature > a > div.hr-editorial-card-media"
+    "main.hr-page.review-journal > section.review-hero.hr-wrap > picture.hospitality-picture > img \"A made-up guest bed at Elparaiso Hotel\""
    ]
   },
   {
    "check": "container-edges",
-   "where": "div.hr-journal-grid > article.hr-editorial-card.hr-editorial-card--feature > a > div.hr-editorial-card-copy \"Rooms in RumurutiExplore accommodation, \"",
-   "msg": "a box over half the container wide runs 58-809px, not on the container's lines at 58-1382px (and 2 more like it: div.hr-journal-grid > article.hr-editorial-card.hr-editorial-card--landscape > a > div.hr-editorial-card-media, \"At the hotel tableExplor\") (SR-6)",
+   "where": "section#write-review > form.review-form > label:nth-of-type(1) > input",
+   "msg": "a box over half the container wide runs 713-1382px, not on the container's lines at 58-1382px (and 1 more like it: section#write-review > form.review-form > label:nth-of-type(2) > textarea) (SR-6)",
    "fix": "run the picture or box from the container's left line to its right line, or put it in a row or a split",
    "widths": [
     1440
@@ -1427,13 +1076,29 @@
     "container-edges"
    ],
    "wheres": [
-    "div.hr-journal-grid > article.hr-editorial-card.hr-editorial-card--feature > a > div.hr-editorial-card-copy \"Rooms in RumurutiExplore accommodation, \""
+    "section#write-review > form.review-form > label:nth-of-type(1) > input"
+   ]
+  },
+  {
+   "check": "hero-fill",
+   "where": "div#page-content > main.hr-page.review-journal > section.hr-wrap.hr-section:nth-of-type(2) \"Guest reviews\"",
+   "msg": "the next section shows on the first screen: it starts at 671px on a 844px screen (the hero ends at 629px)",
+   "fix": "let the hero fill the first screen alone (min-height: 100svh, less above it): nothing of the next section on load",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "hero-fill"
+   ],
+   "wheres": [
+    "div#page-content > main.hr-page.review-journal > section.hr-wrap.hr-section:nth-of-type(2) \"Guest reviews\""
    ]
   },
   {
    "check": "nav-covers",
    "where": "div#root > div.guest-experience.hotel-elegance > details.whatsapp-float.hotel-whatsapp-picker \"WhatsApp usWhatsApp Director: 0724 502 8\"",
-   "msg": "sits on top of the text \"Tell us about your meeting, the number o\" while the page scrolls: part of the line shows beside it",
+   "msg": "sits on top of the text \"Keep contact details, booking references\" while the page scrolls: part of the line shows beside it",
    "fix": "make the fixed nav one opaque band across the whole screen, or let it scroll away with the page",
    "widths": [
     390
@@ -1447,20 +1112,19 @@
    ]
   },
   {
-   "check": "collide",
-   "where": "div#root > div.guest-experience.hotel-elegance > header.hr-header.hr-header--overlay \"Elparaiso , switch property Reserve\"",
-   "msg": "at the top of the page the fixed bar covers the picture \"img: hotel-portrait-480.webp\": nothing scrolls it out from under the bar",
-   "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)",
+   "check": "off-grid",
+   "where": "form.review-form > fieldset.review-star-input > div > label:nth-of-type(5) \"5 stars\"",
+   "msg": "left edge at 222.5px, 19.5px off a common edge of its section at 203px (4 elements, like label:nth-of-type(2))",
+   "fix": "move it onto the page margin, or the column edge its section uses",
    "widths": [
-    390,
-    320
+    390
    ],
    "from": "consistency",
    "ids": [
-    "collide"
+    "off-grid"
    ],
    "wheres": [
-    "div#root > div.guest-experience.hotel-elegance > header.hr-header.hr-header--overlay \"Elparaiso , switch property Reserve\""
+    "form.review-form > fieldset.review-star-input > div > label:nth-of-type(5) \"5 stars\""
    ]
   },
   {
@@ -1482,7 +1146,6 @@
   }
  ],
  "waived": [],
- "warnCount": 14,
- "at": "2026-12-03T23:52:38.365Z",
- "openTold": true
+ "warnCount": 12,
+ "at": "2026-12-05T19:39:22.569Z"
 }
