@@ -1,20 +1,23 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { galleryApi, galleryCategories } from '../services/galleryApi';
 export default function GalleryUploadForm({ facilities, image, onSaved, onCancel }) {
+  const saving = useRef(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   async function submit(event) {
     event.preventDefault();
+    if (saving.current) return;
     const data = new FormData(event.currentTarget);
     const file = data.get('image');
     if (!file?.size) data.delete('image');
     if (file?.size > 8 * 1024 * 1024) { setError('Choose an image smaller than 8 MiB.'); return; }
     data.set('featured', String(data.get('featured') === 'on'));
     data.set('published', String(data.get('published') === 'on'));
+    saving.current = true;
     setBusy(true); setError('');
     try { if (image) await galleryApi.update(image.id, data); else await galleryApi.upload(data); onSaved(); }
     catch (err) { setError(err.message); }
-    finally { setBusy(false); }
+    finally { saving.current = false; setBusy(false); }
   }
   return <form className="gallery-upload portal-form workspace-panel" onSubmit={submit}>
     <h2>{image ? 'Edit photograph' : 'Upload a photograph'}</h2>

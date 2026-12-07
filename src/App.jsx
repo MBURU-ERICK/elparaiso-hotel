@@ -101,7 +101,7 @@ export default function App() {
         });
       }}>
 
-      <PageLoadBoundary key={pathname}><Suspense fallback={<p className="portal-state" role="status">Loading…</p>}>
+      <PageLoadBoundary key={staff && pathname !== "/staff/login" ? "/staff/workspace" : pathname}><Suspense fallback={<p className="portal-state" role="status">Loading…</p>}>
       <Routes>
         <Route path="/" element={<Gateway />} />
         {properties.map(({ slug }) => <Route key={slug} path={`/${slug}/:section?/:roomId?`} element={<PropertyPage />} />)}

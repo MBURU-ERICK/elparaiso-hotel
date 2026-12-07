@@ -1,4 +1,4 @@
-import { apiFetch } from '../config/api';
+import { apiFetch, checkStaffSession } from '../config/api';
 export function safeNext(value) {
   if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//') || /[\\\r\n]/.test(value)) return '/account';
   try {
@@ -9,6 +9,7 @@ export function safeNext(value) {
 export async function customerRequest(path, options = {}) {
   const method = (options.method || 'GET').toUpperCase();
   const headers = { ...options.headers };
+  const staff = path.startsWith('/api/customers/staff/');
   if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) {
     const response = await apiFetch(`/api/customers/auth/csrf/`, { credentials: 'include', signal: options.signal });
     if (!response.ok) throw new Error('Unable to prepare a secure request. Please try again.');
@@ -17,8 +18,9 @@ export async function customerRequest(path, options = {}) {
     headers['X-CSRFToken'] = csrfToken;
     if (options.body) headers['Content-Type'] = 'application/json';
   }
-  const response = await apiFetch(`${path}`, { ...options, method, headers, credentials: 'include' });
+  const response = await apiFetch(`${path}`, { ...options, method, headers, credentials: 'include' }, staff ? 12000 : undefined, staff);
   if (!response.ok) {
+    if (staff) await checkStaffSession(response.status);
     const data = await response.json().catch(() => ({}));
     const error = new Error(typeof data.detail === 'string' ? data.detail : Object.entries(data).map(([key, value]) => `${key}: ${Array.isArray(value) ? value.join(' ') : String(value)}`).join(' · ') || `Request failed (${response.status})`);
     error.status = response.status; throw error;

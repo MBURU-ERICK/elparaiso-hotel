@@ -8,14 +8,14 @@ import RoomPhotoPicker from '../components/RoomPhotoPicker';
 import { hotelFacilities, defaultHotelFacility } from '../utils/hotelFacilities';
 const base = '/api/staff/admin/room-types/';
 export default function StaffRoomCategories() {
-  const { user } = useOutletContext();
+  const { user, property } = useOutletContext();
   const [categories, setCategories] = useState(null), [facilities, setFacilities] = useState([]), [editing, setEditing] = useState(null), [files, setFiles] = useState([]), [error, setError] = useState(''), [notice, setNotice] = useState(''), [busy, setBusy] = useState(false), [revision, setRevision] = useState(0), [search, setSearch] = useState(''), [editorKey, setEditorKey] = useState(0);
   useEffect(() => {
     if (!user.is_superuser) return;
     let active = true;
-    Promise.all([staffRequest(base), customerApi.facilities()]).then(([c, f]) => { if (active) { setCategories(c.results || c); setFacilities(hotelFacilities(f)); setError(''); } }).catch(e => { if (active) setError(e.message); });
+    Promise.all([staffRequest(base), customerApi.facilities()]).then(([c, f]) => { if (active) { setCategories((c.results || c).filter(row => !property || (row.facility_id || row.facility) === property.id)); setFacilities(hotelFacilities(f).filter(row => !property || row.id === property.id)); setError(''); } }).catch(e => { if (active) setError(e.message); });
     return () => { active = false; };
-  }, [revision, user.is_superuser]);
+  }, [revision, user.is_superuser, property]);
   function open(category) { setEditing(category); setFiles([]); setEditorKey(n => n + 1); setError(''); setNotice(''); }
   async function save(event) {
     event.preventDefault(); const body = new FormData(event.currentTarget);

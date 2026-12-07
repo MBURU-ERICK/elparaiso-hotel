@@ -1,3 +1,4 @@
+import { scopedPage } from '../staff/scope';
 import { Link, useOutletContext } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { BedDouble, Users, Plus, Pencil, Image, Building2, Trash2, DoorOpen, Wrench, Search } from 'lucide-react';
@@ -9,13 +10,13 @@ import { hotelFacilities, defaultHotelFacility } from '../utils/hotelFacilities'
 const statuses = [['available', 'Available'], ['maintenance', 'Maintenance'], ['inactive', 'Inactive']];
 const money = amount => amount === null || amount === undefined ? 'Not configured' : `KES ${Number(amount).toLocaleString()}`;
 export default function StaffRooms() {
-  const { user } = useOutletContext();
+  const { user, property } = useOutletContext();
   const [facilities, setFacilities] = useState([]), [facility, setFacility] = useState('');
   const [editing, setEditing] = useState(null), [types, setTypes] = useState([]), [files, setFiles] = useState([]), [editorKey, setEditorKey] = useState(0);
   const [refresh, setRefresh] = useState(0), [data, setData] = useState(null), [page, setPage] = useState(1), [error, setError] = useState(''), [busy, setBusy] = useState(false), [message, setMessage] = useState(''), [confirmation, setConfirmation] = useState(null);
   const [search, setSearch] = useState(''), [filter, setFilter] = useState('');
-  useEffect(() => { let active = true; if (user.is_superuser) Promise.all([staffRequest('/api/staff/admin/room-types/'), customerApi.facilities()]).then(([rows, f]) => { if (active) { setTypes(rows.results || rows); setFacilities(hotelFacilities(f)); } }).catch(e => { if (active) setError(e.message); }); return () => { active = false; }; }, [user.is_superuser]);
-  useEffect(() => { let active = true; staffRequest(`/api/staff/rooms/?page=${page}`).then(result => { if (active) { setData(result); setError(''); } }).catch(e => { if (active) setError(e.message); }); return () => { active = false; }; }, [page, refresh]);
+  useEffect(() => { let active = true; if (user.is_superuser) Promise.all([staffRequest('/api/staff/admin/room-types/'), customerApi.facilities()]).then(([rows, f]) => { if (active) { setTypes((rows.results || rows).filter(row => !property || (row.facility_id || row.facility) === property.id)); setFacilities(hotelFacilities(f).filter(row => !property || row.id === property.id)); } }).catch(e => { if (active) setError(e.message); }); return () => { active = false; }; }, [user.is_superuser, property]);
+  useEffect(() => { let active = true; (property ? scopedPage(staffRequest, "/api/staff/rooms/", row => row.facility_id === property.id, page, 50) : staffRequest(`/api/staff/rooms/?page=${page}`)).then(result => { if (active) { setData(result); setError(''); } }).catch(e => { if (active) setError(e.message); }); return () => { active = false; }; }, [page, refresh, property]);
   function edit(room) { setFacility(room.facility_id ? String(room.facility_id) : defaultHotelFacility(facilities)); setEditing(room); setFiles([]); setEditorKey(n => n + 1); setMessage(''); setError(''); }
   async function saveRoom(event) {
     event.preventDefault(); const body = new FormData(event.currentTarget);

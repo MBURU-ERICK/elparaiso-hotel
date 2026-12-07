@@ -5,12 +5,12 @@ import { customerApi } from './customerApi';
 import WorkspaceHeader from '../components/WorkspaceHeader';
 import './packages.css';
 export default function StaffPackages() {
-  const { user } = useOutletContext();
+  const { user, property } = useOutletContext();
   const [params] = useSearchParams();
   const [facilities, setFacilities] = useState([]), [creating, setCreating] = useState(false);
-  const [facility, setFacility] = useState(params.get('facility') || '');
+  const [facility, setFacility] = useState(property ? String(property.id) : params.get('facility') || '');
   const [packages, setPackages] = useState(null), [images, setImages] = useState([]), [error, setError] = useState(''), [notice, setNotice] = useState(''), [busy, setBusy] = useState(false), [revision, setRevision] = useState(0);
-  useEffect(() => { let active = true; Promise.all([customerApi.packages(), customerApi.catalogue(), customerApi.facilities()]).then(([rows, catalogue, locations]) => { if (active) { setPackages(Array.isArray(rows) ? rows : rows.results); setImages(catalogue.images); setFacilities(locations.filter(f => f.has_conference && (user.is_superuser || user.facilities?.some(a => a.id === f.id && a.actions?.includes('view'))))); setError(''); } }).catch(e => { if (active) setError(e.message); }); return () => { active = false; }; }, [revision, user.is_superuser, user.facilities]);
+  useEffect(() => { let active = true; Promise.all([customerApi.packages(), customerApi.catalogue(), customerApi.facilities()]).then(([rows, catalogue, locations]) => { if (active) { setPackages((Array.isArray(rows) ? rows : rows.results).filter(row => !property || row.facility === property.id)); setImages(catalogue.images); setFacilities(locations.filter(f => (!property || f.id === property.id) && f.has_conference && (user.is_superuser || user.facilities?.some(a => a.id === f.id && a.actions?.includes('view'))))); setError(''); } }).catch(e => { if (active) setError(e.message); }); return () => { active = false; }; }, [revision, user.is_superuser, user.facilities, property]);
   async function save(event, id) {
     event.preventDefault(); setBusy(true); setError(''); setNotice(''); const form = new FormData(event.currentTarget);
     try { await customerApi.savePackage(id, { price_per_guest: form.get('price_per_guest'), offerings: form.get('offerings'), hall_image: form.get('hall_image') || null, is_active: form.get('is_active') === 'on' }); setNotice('Package saved. Existing booking quotes keep their original prices and inclusions.'); setRevision(n => n + 1); } catch (e) { setError(e.message); } finally { setBusy(false); }

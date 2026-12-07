@@ -1826,3 +1826,6 @@ h2 em {
     height: 300px;
   }
 }
+
+.gallery-item img[hidden], .gallery-image-fallback[hidden] { display: none; }
+.gallery-image-fallback { min-height: 188px; display: grid; align-content: start; justify-items: center; gap: 8px; padding: 28px 12px; color: #46453d; background: #ede9dd; }

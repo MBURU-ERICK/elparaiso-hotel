@@ -25,8 +25,8 @@ function formatAmount(value) {
 
 export default function StaffReconciliation() {
   const navigate = useNavigate();
-  const { user } = useOutletContext();
-  const facilities = user.facilities.filter(f => f.actions.includes("payments_manage"));
+  const { user, property } = useOutletContext();
+  const facilities = user.facilities.filter(f => (!property || f.id === property.id) && f.actions.includes("payments_manage"));
   const [facilityId, setFacilityId] = useState(() => facilities[0]?.id || "");
 
   const [report, setReport] = useState(null);

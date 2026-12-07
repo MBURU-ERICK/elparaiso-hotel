@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Star, MessageSquareHeart } from 'lucide-react';
-import { customerApi } from './customerApi';
+import { scopedPage } from '../staff/scope';
+import { customerApi, customerRequest } from './customerApi';
 import './reviews.css';
 import ReviewPublicationButton from '../components/ReviewPublicationButton';
-export default function Reviews({ staff = false, canPublish = false }) {
+export default function Reviews({ staff = false, canPublish = false, facilityName }) {
   const [data, setData] = useState(null); const [options, setOptions] = useState([]); const [error, setError] = useState(''); const [notice, setNotice] = useState(''); const [busy, setBusy] = useState(false); const [revision, setRevision] = useState(0); const [page, setPage] = useState(1); const [rating, setRating] = useState(0);
-  useEffect(() => { let active = true; Promise.all([customerApi.list('reviews', page, staff), staff ? Promise.resolve([]) : customerApi.reviewOptions()]).then(([reviews, choices]) => { if (active) { setData(reviews); setOptions(choices); setError(''); } }).catch(err => { if (active) setError(err.message); }); return () => { active = false; }; }, [staff, revision, page]);
+  useEffect(() => { let active = true; Promise.all([staff && facilityName ? scopedPage(customerRequest, '/api/customers/staff/reviews/', row => row.facility_name === facilityName, page, 20) : customerApi.list('reviews', page, staff), staff ? Promise.resolve([]) : customerApi.reviewOptions()]).then(([reviews, choices]) => { if (active) { setData(reviews); setOptions(choices); setError(''); } }).catch(err => { if (active) setError(err.message); }); return () => { active = false; }; }, [staff, revision, page, facilityName]);
   async function submit(event) { event.preventDefault(); if (!rating) return; const form = event.currentTarget; const fields = new FormData(form); const option = options[Number(fields.get('service'))]; if (!option) return; setBusy(true); setError(''); try { const target = option.booking ? { booking: option.booking } : { service_request: option.service_request }; await customerApi.submitReview({ ...target, rating, comment: fields.get('comment') }); form.reset(); setRating(0); setNotice('Thank you! Your review has been shared with the Elparaiso team.'); setRevision(n => n + 1); } catch (err) { setError(err.message); } finally { setBusy(false); } }
   return <section className="guest-reviews"><header className="portal-heading"><p className="eyebrow">{staff ? 'LISTEN TO YOUR GUESTS' : 'YOUR EXPERIENCE MATTERS'}</p><h1>{staff ? 'Guest reviews' : 'How was your Elparaiso experience?'}</h1><p>{staff ? 'Feedback from completed stays and services at your facilities.' : 'Tell us what made your visit special, and where we can do better. Your feedback is shared with our hotel team.'}</p></header>{error && <p className="portal-alert" role="alert">{error}<button onClick={() => setRevision(n => n + 1)}>Try again</button></p>}{notice && <p className="portal-notice" role="status">{notice}</p>}
     {!data && !error && <p role="status">Loading reviews…</p>}

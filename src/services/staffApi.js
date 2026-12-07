@@ -1,4 +1,4 @@
-import { apiFetch } from '../config/api';
+import { apiFetch, apiRequestUrl, checkStaffSession } from '../config/api';
 let csrfToken = null;
 function getCookie(name) {
   const cookies = document.cookie.split(";");
@@ -14,6 +14,23 @@ function getCookie(name) {
   return null;
 }
 
+function upload(path, { method, headers, body, onProgress }) {
+  return new Promise((resolve, reject) => {
+    const request = new XMLHttpRequest();
+    request.open(method, apiRequestUrl(path));
+    request.withCredentials = true;
+    request.timeout = 60000;
+    Object.entries(headers).forEach(([key, value]) => request.setRequestHeader(key, value));
+    request.upload.onprogress = event => {
+      if (event.lengthComputable) onProgress(event.loaded / event.total);
+    };
+    request.onerror = () => reject(new Error("The API could not be reached. Reopen the resource before retrying."));
+    request.ontimeout = () => reject(new Error("The upload timed out. Reopen the resource before retrying."));
+    request.onload = () => resolve(new Response(request.status === 204 ? null : request.responseText, { status: request.status }));
+    request.send(body);
+  });
+}
+
 export async function staffRequest(path, options = {}) {
   const method = (options.method || "GET").toUpperCase();
 
@@ -25,28 +42,24 @@ export async function staffRequest(path, options = {}) {
     headers["Content-Type"] = "application/json";
   }
 
-if (!["GET", "HEAD", "OPTIONS"].includes(method)) {
-  const token = csrfToken || getCookie("csrftoken");
-
-  if (!token) {
-    throw new Error(
-      "CSRF token unavailable. Check the Django CSRF endpoint and cookie settings."
-    );
+  if (!["GET", "HEAD", "OPTIONS"].includes(method)) {
+    headers["X-CSRFToken"] = csrfToken || await initializeCsrf();
   }
 
-  headers["X-CSRFToken"] = token;
-}
+  const { onProgress, download, ...fetchOptions } = options;
+  const response = onProgress && options.body instanceof FormData
+    ? await upload(path, { ...options, method, headers, onProgress })
+    : await apiFetch(path, { ...fetchOptions, method, credentials: "include", headers }, 12000, path !== "/api/staff/csrf/");
 
-  const response = await apiFetch(`${path}`, {
-    ...options,
-    method,
-    credentials: "include",
-    headers,
+  if (response.ok && download) return response.blob();
+  if (response.status === 204) return null;
+  const data = await response.json().catch(() => {
+    if (response.ok) throw new Error("The API returned an invalid response. Please try again.");
+    return {};
   });
 
-  const data = await response.json().catch(() => ({}));
-
   if (!response.ok) {
+    if (!["/api/staff/me/", "/api/staff/login/"].includes(path)) await checkStaffSession(response.status);
     const detail = data.detail || (Object.keys(data).length ? Object.entries(data).map(([field, errors]) => `${field}: ${Array.isArray(errors) ? errors.join(' ') : String(errors)}`).join(' · ') : null);
 
     const message =
@@ -97,7 +110,7 @@ export const staffApi = {
     return data;
   },
 
-  me: () => staffRequest("/api/staff/me/"),
+  me: signal => staffRequest("/api/staff/me/", { signal }),
 
   logout: async () => {
     await initializeCsrf();
@@ -111,8 +124,8 @@ export const staffApi = {
   },
 
   // Dashboard
-  dashboard: () =>
-    staffRequest("/api/reservations/dashboard/"),
+  dashboard: signal =>
+    staffRequest("/api/reservations/dashboard/", { signal }),
 
   // Reservation list
   reservations: (search = "", status = "") => {

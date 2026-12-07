@@ -1,37 +1,80 @@
 import { useEffect, useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
-import { Inbox, BedDouble, Building2, CalendarDays, Star, ArrowUpRight, Wallet, Clock3 } from 'lucide-react';
-import { permitsFacilityType } from '../utils/staffFacilities';
+import { ArrowUpRight, BedDouble, CalendarDays, FolderOpen, Inbox, Star, Wallet } from 'lucide-react';
 import { staffApi } from '../services/staffApi';
 import { customerRequest } from '../customer/customerApi';
+import { staffResource } from '../resources/api';
+import { useNairobiToday } from '../hooks/useNairobiToday';
+import { scopedPage } from '../staff/scope';
 import '../styles/staff.css';
+
+const bookingBase = '/api/customers/staff/guest-reservations/';
+const money = amount => new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES' }).format(amount);
+
 export default function StaffDashboard() {
-  const { user } = useOutletContext();
-  const [state, setState] = useState({ loading: true, overview: null, operations: null, errors: [] });
-  const [revision, setRevision] = useState(0);
+  const { user, property, canViewHotelSummary } = useOutletContext();
+  const today = useNairobiToday();
+  const [date, setDate] = useState('');
+  const [attempt, setAttempt] = useState(0);
+  const [state, setState] = useState(null);
+  const can = action => (property ? [property] : user.facilities || []).some(facility => facility.actions?.includes(action));
+  const canView = can('view');
+  const canManage = can('manage');
+  const canUseInboxAggregate = !property || user.facilities.length === 1;
+  const scope = property?.code ? '&property=' + encodeURIComponent(property.code) : '';
+
   useEffect(() => {
-    let active = true;
-    Promise.allSettled([customerRequest('/api/customers/staff/guest-reservations/overview/'), staffApi.dashboard()]).then(([inbox, operations]) => {
-      if (active) setState({ loading: false, overview: inbox.status === 'fulfilled' ? inbox.value : null, operations: operations.status === 'fulfilled' ? operations.value : null, errors: [inbox, operations].filter(r => r.status === 'rejected').map(r => r.reason.message) });
+    const controller = new AbortController();
+    const { signal } = controller;
+    const requests = {
+      bookings: canView && scopedPage(customerRequest, bookingBase + '?scope=active', row => !property || row.facility === property.id, 1, Infinity, signal),
+      inbox: canView && canUseInboxAggregate && customerRequest(bookingBase + 'overview/', { signal }),
+      hotel: canViewHotelSummary && staffApi.dashboard(signal),
+      reviews: canManage && (!property || scope) && customerRequest('/api/customers/staff/feedback/?status=pending' + scope, { signal }),
+      resources: canView && (!property || scope) && staffResource('?status=published' + scope, { signal }),
+    };
+    const enabled = Object.entries(requests).filter(([, request]) => request);
+    Promise.allSettled(enabled.map(([, request]) => request)).then(results => {
+      if (signal.aborted) return;
+      const entries = results.map((result, index) => [enabled[index][0], result]);
+      setState({
+        attempt,
+        data: Object.fromEntries(entries.filter(([, result]) => result.status === 'fulfilled').map(([key, result]) => [key, result.value])),
+        errors: entries.filter(([, result]) => result.status === 'rejected').map(([key, result]) => [key, result.reason.message]),
+      });
     });
-    return () => { active = false; };
-  }, [revision]);
-  useEffect(() => { const timer = setInterval(() => setRevision(n => n + 1), 60000); return () => clearInterval(timer); }, []);
-  const permits = action => user.is_superuser || user.facilities?.some(f => f.actions?.includes(action));
-  const hotel = permitsFacilityType(user, ['hotel', 'mixed']);
-  const privateStays = permitsFacilityType(user, ['airbnb', 'mixed']);
-  const data = state.overview;
-  const stats = data ? [[Inbox, 'New requests', data.statuses.new || 0, '/staff/customers?status=new'], [CalendarDays, 'Accepted reservations', data.accepted || 0, '/staff/guest-reservations?status=confirmed'], [BedDouble, 'Stays checked in', data.statuses.checked_in || 0, '/staff/customers?status=checked_in'], [Building2, 'Airbnb rooms live', `${data.published_airbnb_rooms} / ${data.airbnb_rooms}`, '/staff/airbnb/rooms'], [Star, 'Verified reviews', data.reviews, '/staff/reviews']] : [];
-  const tools = [[Inbox, 'Booking inbox', 'Reply, confirm, check in and check out.', '/staff/customers', permits('view')], [CalendarDays, 'All guest reservations', 'Accepted events, conferences, hotel and private stays.', '/staff/guest-reservations', permits('view')], [Building2, 'Private-stay rooms', 'View your facility’s rooms and availability.', '/staff/airbnb/rooms', privateStays], [CalendarDays, 'Conference packages', 'Keep half and full day packages current.', '/staff/packages', permits('manage')], [Star, 'Guest reviews', 'Read feedback from verified checkouts.', '/staff/reviews', permits('view')]];
-  return <main className="operations-home"><header className="workspace-page-heading"><div><span className="eyebrow">ELPARAISO · TEAM WORKSPACE</span><h1>A good day starts here, {user.first_name || user.username}.</h1><p>{new Date().toLocaleDateString('en-KE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Nairobi' })} · Reservations, rooms and guest care in one place.</p></div><Link className="portal-button" to="/staff/customers">Open booking inbox <ArrowUpRight size={17} /></Link></header>
-    {state.loading && <p role="status">Preparing your workspace…</p>}{state.errors.length > 0 && <div role="alert" className="portal-alert">{state.errors.join(' · ')} <button onClick={() => setRevision(n => n + 1)}>Retry</button></div>}
-    {data?.needs_reconciliation > 0 && <p role="status" className="portal-alert">{data.needs_reconciliation} existing confirmation(s) need reservation verification. <Link to="/staff/guest-reservations?status=confirmed">Review existing bookings →</Link></p>}
-    {data?.expired > 0 && <p className="portal-notice">{data.expired} expired request(s) moved out of the active dashboard. <Link to="/staff/customers?scope=archive&status=expired">Open the archive →</Link></p>}
-    <section className="operations-stats">{stats.filter(([, label]) => label !== 'Airbnb rooms live' || privateStays).map(([Icon, label, value, to]) => <Link key={label} className="operations-stat" to={to}><span><Icon size={21} /><ArrowUpRight size={15} /></span><strong>{value}</strong><p>{label}</p></Link>)}</section>
-    <div className="operations-columns"><section className="workspace-panel"><div className="workspace-panel-heading"><div><span className="eyebrow">THE NEXT WELCOME</span><h2>Recent booking requests</h2></div><Link to="/staff/customers">View all ↗</Link></div>{data?.recent.length === 0 && <div className="workspace-empty"><Inbox /><h3>Your inbox is clear.</h3><p>New website requests will appear here.</p></div>}{data?.recent.map(row => <Link className="operations-booking-row" key={row.id} to={`/staff/customers?request=${row.id}`}><span className={`service-avatar ${row.service}`}>{['conference', 'event'].includes(row.service) ? <CalendarDays size={21} /> : row.service === 'airbnb' ? <Building2 size={21} /> : <BedDouble size={21} />}</span><div><strong>{row.company || row.name}</strong><p>{row.selection || row.service} · {row.guests} guests</p><small>{row.start_date} → {row.end_date}</small><small>{row.booking_code || row.reference}</small></div><span className={`booking-status status-${row.status}`}>{row.status.replaceAll('_', ' ')}</span><ArrowUpRight size={17} /></Link>)}</section>
-    <aside className="operations-side"><section className="workspace-panel operations-flow"><span className="eyebrow">A LITTLE CARE. EVERY DETAIL.</span><h2>From first enquiry<br />to the next visit.</h2><ol><li><Inbox size={17} /><span>Receive request & estimated quote</span></li><li><CalendarDays size={17} /><span>Reply and confirm availability</span></li><li><BedDouble size={17} /><span>Record check-in and checkout</span></li><li><Star size={17} /><span>Guest receives a personal review link</span></li></ol></section>{data?.outstanding !== null && data?.outstanding !== undefined && <section className="workspace-panel outstanding-card"><Wallet size={24} /><span className="eyebrow">PAYMENT FOLLOW-UP</span><h2>KES {Number(data.outstanding).toLocaleString('en-KE', { minimumFractionDigits: 2 })}</h2><p>{data.unpaid_invoices} unpaid invoice(s)</p><small>Issued invoices awaiting recorded payment.</small><Link to="/staff/customers">Review invoices →</Link></section>}</aside></div>
-    {data && <section className="workspace-panel"><div className="workspace-panel-heading"><h2>Accepted reservations · all experiences</h2><Link to="/staff/guest-reservations">Manage all reservations ↗</Link></div>{data.reservations?.length === 0 && <p>No accepted reservations yet.</p>}{data.reservations?.map(booking => <Link className="operations-booking-row" key={booking.reference} to={`/staff/guest-reservations?request=${booking.id}`}><div><strong>{booking.company || booking.name}</strong><p>{booking.service} · {booking.selection}</p><small>{booking.booking_code || booking.reference}</small><p>{booking.start_date} → {booking.end_date}</p></div><span className={`booking-status status-${booking.status}`}>{booking.status.replaceAll('_', ' ')}</span><ArrowUpRight size={17} /></Link>)}</section>}
-    <section className="operations-tools">{tools.filter(([, , , , allowed]) => allowed).map(([Icon, title, copy, to]) => <Link key={to} to={to}><Icon size={25} /><h3>{title}</h3><p>{copy}</p><ArrowUpRight size={19} /></Link>)}</section>
-    {hotel && state.operations && <section className="workspace-panel"><div className="workspace-panel-heading"><div><span className="eyebrow">HOTEL INVENTORY</span><h2>Room operations</h2></div><Link to="/staff/reservations">Manage hotel reservations ↗</Link></div><div className="operations-inventory"><span><strong>{state.operations.summary.total_rooms}</strong> hotel rooms</span><span><strong>{state.operations.summary.occupied_rooms}</strong> occupied</span><span><strong>{state.operations.summary.available_rooms}</strong> available</span><span><Clock3 size={16} /><strong>{state.operations.summary.arrivals_today}</strong> arrivals today</span></div><p className="workspace-caption">Website requests are managed in the booking inbox. Assigned hotel inventory remains in hotel reservations.</p><div className="operations-table-scroll"><table><thead><tr><th>Upcoming hotel stay</th><th>Guest</th><th>Room</th><th>Arrival</th><th>Status</th></tr></thead><tbody>{state.operations.upcoming.slice(0, 5).map(b => <tr key={b.reference}><td>{b.reference}</td><td>{b.guest}</td><td>{b.room || 'Unassigned'}</td><td>{b.check_in}</td><td>{b.status}</td></tr>)}</tbody></table></div></section>}
+    return () => controller.abort();
+  }, [attempt, canView, canManage, canViewHotelSummary, canUseInboxAggregate, property, scope]);
+
+  const data = state?.attempt === attempt ? state.data : null;
+  const rows = data?.bookings?.results;
+  const day = date || today;
+  const accepted = rows?.filter(row => row.accepted_at && ['confirmed', 'checked_in'].includes(row.status));
+  const stays = accepted?.filter(row => ['hotel', 'airbnb'].includes(row.service));
+  const conferences = accepted?.filter(row => row.service === 'conference' && row.start_date >= day).sort((a, b) => a.start_date.localeCompare(b.start_date));
+  const stats = [
+    [Inbox, 'New booking requests', rows?.filter(row => row.status === 'new').length, '/staff/customers?status=new'],
+    [CalendarDays, 'Confirmed guest reservations', accepted?.filter(row => row.status === 'confirmed').length, '/staff/guest-reservations?status=confirmed'],
+    [BedDouble, 'Guest stays arriving', stays?.filter(row => row.status === 'confirmed' && row.start_date === day).length, '/staff/guest-reservations'],
+    [BedDouble, 'Guest stays departing', stays?.filter(row => row.status === 'checked_in' && row.end_date === day).length, '/staff/guest-reservations'],
+    [Star, 'Feedback awaiting moderation', data?.reviews?.count, '/staff/reviews'],
+    [FolderOpen, 'Published resources', data?.resources?.count, '/staff/resources'],
+    [Wallet, 'Unpaid guest invoices', data?.inbox?.outstanding == null ? null : data.inbox.unpaid_invoices, '/staff/customers'],
+  ].filter(([, , count]) => count != null);
+  const hotel = data?.hotel?.summary;
+
+  return <main className="operations-home">
+    <header className="workspace-page-heading"><div><h1>Operations overview</h1><p>{property?.name || 'Assigned properties'} · {new Intl.DateTimeFormat('en-KE', { dateStyle: 'full', timeZone: 'Africa/Nairobi' }).format(new Date())}</p></div>
+      {canView && <Link className="portal-button" to="/staff/customers">Open booking inbox <ArrowUpRight size={17} /></Link>}
+    </header>
+    {!canView && <section className="workspace-panel"><h2>No assigned property</h2><p>An administrator can assign you to a property.</p></section>}
+    {!data && <div className="operations-skeleton" role="status">Loading operations…</div>}
+    {data && state.errors.length > 0 && <div role="alert" className="portal-alert"><h2>Some operations could not be loaded</h2><ul>{state.errors.map(([source, message]) => <li key={source}>{source}: {message}</li>)}</ul><button onClick={() => setAttempt(n => n + 1)}>Retry</button></div>}
+    {canView && <label className="workspace-search">Arrivals and departures date<input type="date" value={day} onChange={event => setDate(event.target.value)} /></label>}
+    {stats.length > 0 && <section className="operations-stats" aria-label="Operations totals">{stats.map(([Icon, title, value, to]) => <Link className="operations-stat" key={title} to={to}><Icon size={18} aria-hidden="true" /><strong>{value}</strong><p>{title}</p></Link>)}</section>}
+    {hotel && <section className="workspace-panel"><div className="workspace-panel-heading"><h2>Hotel room inventory today</h2><Link to="/staff/rooms">Manage hotel rooms</Link></div><p>{hotel.occupied_rooms} occupied · {hotel.available_rooms} available out of {hotel.total_rooms} in-service rooms</p><p>{hotel.arrivals_today} arrivals due · {hotel.departures_today} departures due</p>{hotel.booked_accommodation_value != null && <p>{money(hotel.booked_accommodation_value)} in booked hotel accommodation across reservation dates</p>}</section>}
+    {data?.inbox?.outstanding != null && <section className="workspace-panel"><h2>Payment follow-up</h2><p>{money(data.inbox.outstanding)} outstanding on issued guest invoices across your payment assignments.</p></section>}
+    {conferences && (!property || property.has_conference) && <section className="workspace-panel"><div className="workspace-panel-heading"><h2>Upcoming conferences</h2><Link to="/staff/guest-reservations?service=conference">View conference bookings</Link></div>{conferences.length === 0 && <p>No accepted conferences from the selected date.</p>}{conferences.slice(0, 8).map(row => <Link className="operations-booking-row" key={row.id} to={`/staff/guest-reservations?request=${row.id}`}><div><strong>{row.company || row.name}</strong><p>{row.start_date} · {row.guests} guests</p></div><ArrowUpRight size={16} aria-hidden="true" /></Link>)}</section>}
+    {rows && <section className="workspace-panel"><div className="workspace-panel-heading"><h2>Recent active requests</h2><Link to="/staff/customers">View booking inbox</Link></div>{rows.length === 0 && <p>No active requests for this scope.</p>}{rows.slice(0, 6).map(row => <Link className="operations-booking-row" key={row.id} to={`/staff/customers?request=${row.id}`}><div><strong>{row.company || row.name}</strong><p>{row.selection || row.service} · {row.start_date}</p></div><span className={`booking-status status-${row.status}`}>{row.status.replaceAll('_', ' ')}</span></Link>)}</section>}
   </main>;
 }

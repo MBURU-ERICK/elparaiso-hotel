@@ -2,7 +2,7 @@ import WorkspaceHeader from '../components/WorkspaceHeader';
 import StaffReservationCard from '../components/StaffReservationCard';
 
 import { useCallback, useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useOutletContext } from "react-router-dom";
 import { staffApi } from "../services/staffApi";
 import "../styles/staff.css";
 import "../styles/staffReservations.css";
@@ -33,6 +33,7 @@ function errorMessage(error) {
 
 export default function StaffReservations() {
   const navigate = useNavigate();
+  const { property } = useOutletContext();
 
   const [reservations, setReservations] = useState([]);
   const [search, setSearch] = useState("");
@@ -52,10 +53,10 @@ export default function StaffReservations() {
 
     try {
       const data = await staffApi.reservations(search, filter);
-      setReservations(data.results);
+      setReservations(data.results.filter(row => !property || row.facility_id === property.id));
       setError("");
     } catch (err) {
-      if (err.status === 401 || err.status === 403) {
+      if (err.status === 401) {
         navigate("/staff/login", { replace: true });
       } else {
         setError(errorMessage(err));
@@ -63,7 +64,7 @@ export default function StaffReservations() {
     } finally {
       setLoading(false);
     }
-  }, [search, filter, navigate]);
+  }, [search, filter, navigate, property]);
 
   useEffect(() => {
   let cancelled = false;
@@ -73,13 +74,13 @@ export default function StaffReservations() {
       const data = await staffApi.reservations(search, filter);
 
       if (!cancelled) {
-        setReservations(data.results);
+        setReservations(data.results.filter(row => !property || row.facility_id === property.id));
         setError("");
       }
     } catch (err) {
       if (cancelled) return;
 
-      if (err.status === 401 || err.status === 403) {
+      if (err.status === 401) {
         navigate("/staff/login", { replace: true });
       } else {
         setError(err.message);
@@ -96,7 +97,7 @@ export default function StaffReservations() {
   return () => {
     cancelled = true;
   };
-}, [search, filter, navigate]);
+}, [search, filter, navigate, property]);
 
   async function openConfirmation(booking) {
     setSelected(booking);

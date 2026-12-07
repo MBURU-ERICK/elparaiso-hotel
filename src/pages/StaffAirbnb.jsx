@@ -2,7 +2,7 @@ import WorkspaceHeader from '../components/WorkspaceHeader';
 import StaffReservationCard from '../components/StaffReservationCard';
 
 import { useCallback, useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useOutletContext } from "react-router-dom";
 import {
   CalendarDays,
   RefreshCw,
@@ -39,6 +39,7 @@ const ACTIONS = {
 
 export default function StaffAirbnb() {
   const navigate = useNavigate();
+  const { property } = useOutletContext();
 
   const [bookings, setBookings] = useState([]);
   const [filter, setFilter] = useState("");
@@ -52,10 +53,10 @@ export default function StaffAirbnb() {
 
     try {
       const data = await staffApi.airbnbBookings(filter);
-      setBookings(data);
+      setBookings(data.filter(row => !property || row.facility_id === property.id));
       setError("");
     } catch (err) {
-      if (err.status === 401 || err.status === 403) {
+      if (err.status === 401) {
         navigate("/staff/login", { replace: true });
       } else {
         setError(err.message);
@@ -63,7 +64,7 @@ export default function StaffAirbnb() {
     } finally {
       setLoading(false);
     }
-  }, [filter, navigate]);
+  }, [filter, navigate, property]);
 
   useEffect(() => {
     let cancelled = false;
@@ -73,13 +74,13 @@ export default function StaffAirbnb() {
         const data = await staffApi.airbnbBookings(filter);
 
         if (!cancelled) {
-          setBookings(data);
+          setBookings(data.filter(row => !property || row.facility_id === property.id));
           setError("");
         }
       } catch (err) {
         if (cancelled) return;
 
-        if (err.status === 401 || err.status === 403) {
+        if (err.status === 401) {
           navigate("/staff/login", { replace: true });
         } else {
           setError(err.message);
@@ -96,7 +97,7 @@ export default function StaffAirbnb() {
     return () => {
       cancelled = true;
     };
-  }, [filter, navigate]);
+  }, [filter, navigate, property]);
 
   async function performAction(booking, action) {
     if (busyId !== null) return;
@@ -124,7 +125,7 @@ export default function StaffAirbnb() {
 
       await loadBookings();
     } catch (err) {
-      if (err.status === 401 || err.status === 403) {
+      if (err.status === 401) {
         navigate("/staff/login", { replace: true });
       } else {
         setError(err.message);

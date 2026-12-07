@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useOutletContext } from 'react-router-dom';
+import { propertyCode } from '../staff/scope';
 import { customerRequest } from '../customer/customerApi';
 import { properties } from '../hospitality/properties';
 import { RatingSummary, ReviewCard } from './ReviewJournal';
@@ -10,19 +12,23 @@ const statuses = ['pending', 'published', 'hidden', 'rejected', 'flagged'];
 function Moderation({ review, onSaved }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const lock = useRef(false);
   async function save(event) {
     event.preventDefault();
-    if (busy) return;
+    if (lock.current) return;
+    const payload = Object.fromEntries(new FormData(event.currentTarget));
+    if (payload.status !== review.status && !window.confirm('Apply this moderation status?')) return;
+    lock.current = true;
     setBusy(true);
     setError('');
     try {
-      await customerRequest(`${base}${review.id}/moderate/`, { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(event.currentTarget))) });
+      await customerRequest(`${base}${review.id}/moderate/`, { method: 'POST', body: JSON.stringify(payload) });
       onSaved();
     } catch (failure) { setError(failure.message); }
-    finally { setBusy(false); }
+    finally { lock.current = false; setBusy(false); }
   }
   return <form className="portal-form" onSubmit={save}>
-    <label>Moderation status<select name="status" defaultValue={review.status}>{statuses.map(value => <option key={value} value={value}>{value}</option>)}</select></label>
+    <label>Moderation status<select name="status" aria-label="Moderation status" defaultValue={review.status}>{statuses.map(value => <option key={value} value={value}>{value}</option>)}</select></label>
     <label>Public response<textarea name="response" rows={3} maxLength={2000} defaultValue={review.response} /></label>
     <label>Reason for this action<input name="reason" minLength={3} maxLength={500} required /></label>
     <button className="portal-button" disabled={busy}>{busy ? 'Saving…' : 'Save moderation'}</button>
@@ -61,21 +67,25 @@ function GoogleLinks({ property }) {
 }
 
 export default function StaffFeedback() {
-  const [filters, setFilters] = useState({ property: '', service: '', status: '', rating: '', from: '', to: '', q: '' });
+  const { user, property } = useOutletContext();
+  const allowedProperties = (property ? [property] : user.facilities || []).filter(f => f.actions?.includes('manage')).map(propertyCode).filter(Boolean);
+  const [filters, setFilters] = useState({ property: property?.code || '', service: '', status: '', rating: '', from: '', to: '', q: '' });
   const [page, setPage] = useState(1);
   const [revision, setRevision] = useState(0);
   const [result, setResult] = useState(null);
   const [exportError, setExportError] = useState('');
   const query = reviewQuery(filters);
   const key = `${query}:${page}:${revision}`;
+  const canModerate = allowedProperties.length > 0;
   useEffect(() => {
+    if (!canModerate) return;
     const controller = new AbortController();
     const signal = controller.signal;
     Promise.all([customerRequest(`${base}?${query}&page=${page}`, { signal }), customerRequest(`${base}analytics/?${query}`, { signal })])
       .then(([data, analytics]) => { if (!signal.aborted) setResult({ key, data, analytics }); })
       .catch(error => { if (!signal.aborted) setResult({ key, error: error.message }); });
     return () => controller.abort();
-  }, [key, page, query]);
+  }, [canModerate, key, page, query]);
   function update(field, value) {
     setPage(1);
     setFilters(previous => ({ ...previous, [field]: value, ...(field === 'property' ? { service: '' } : {}) }));
@@ -96,9 +106,10 @@ export default function StaffFeedback() {
   const analytics = visible?.analytics;
   const allowedServices = filters.property === 'elparaiso-hotel' ? ['overall', 'rooms', 'conference', 'restaurant', 'bar', 'lounge']
     : filters.property === 'caanan-resort' ? ['overall', 'private-stays', 'garden', 'kids-zone', 'conference', 'restaurant'] : Object.keys(services);
+  if (!canModerate) return <p className="portal-panel">Guest feedback moderation requires a property manager assignment.</p>;
   return <section className="staff-feedback" aria-label="Review moderation">
     <div className="review-filters">
-      <label>Property<select value={filters.property} onChange={event => update('property', event.target.value)}><option value="">All assigned properties</option>{properties.map(item => <option key={item.slug} value={item.slug}>{item.name}</option>)}</select></label>
+      {!property && <label>Property<select value={filters.property} onChange={event => update('property', event.target.value)}><option value="">All assigned properties</option>{properties.filter(item => allowedProperties.includes(item.slug)).map(item => <option key={item.slug} value={item.slug}>{item.name}</option>)}</select></label>}
       <label>Service<select value={filters.service} onChange={event => update('service', event.target.value)}><option value="">All services</option>{allowedServices.map(value => <option key={value} value={value}>{services[value]}</option>)}</select></label>
       <label>Status<select value={filters.status} onChange={event => update('status', event.target.value)}><option value="">All statuses</option>{statuses.map(value => <option key={value} value={value}>{value}</option>)}</select></label>
       <label>Rating<select value={filters.rating} onChange={event => update('rating', event.target.value)}><option value="">All ratings</option>{[5, 4, 3, 2, 1].map(value => <option key={value}>{value}</option>)}</select></label>
@@ -108,7 +119,7 @@ export default function StaffFeedback() {
       <button className="portal-button" onClick={exportReviews}>Export reviews</button>
     </div>
     {exportError && <p role="alert">{exportError}</p>}
-    {visible?.error && <p role="alert">{visible.error}</p>}
+    {visible?.error && <div role="alert" className="portal-alert">{visible.error} <button onClick={() => setRevision(value => value + 1)}>Retry</button></div>}
     {!visible && <p role="status">Loading guest feedback…</p>}
     {analytics && <section className="portal-panel">
       <h2>Reputation overview</h2><RatingSummary summary={analytics} />

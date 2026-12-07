@@ -57,7 +57,7 @@ test('gallery cards use meaningful alt text, responsive sources and lazy loading
   const html = render(Card, { image: photo });
   assert.match(html, /alt="A shaded garden path"/);
   assert.match(html, /loading="lazy"/);
-  assert.match(html, /srcSet="\/small 640w, \/full 1920w"/);
+  assert.match(html, /srcSet="https:\/\/api\.elparaisohotelltd\.com\/small 640w, https:\/\/api\.elparaisohotelltd\.com\/full 1920w"/);
   assert.match(html, /Relax outside/);
 });
 test('gallery has distinct loading, error and empty states', () => {

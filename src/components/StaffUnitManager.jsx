@@ -7,16 +7,16 @@ import { validateRoomPhotos } from '../utils/roomPhotos';
 import { airbnbPhotos } from '../services/airbnbPhotos';
 const base = '/api/customers/staff/units/';
 export default function StaffUnitManager() {
-  const { user } = useOutletContext();
+  const { user, property } = useOutletContext();
   const canManage = facility => user.is_superuser || user.facilities?.some(f => f.id === facility && f.actions?.includes('manage'));
   const managesPrivateStays = user.is_superuser || user.facilities?.some(f => ['airbnb', 'mixed'].includes(f.facility_type) && f.actions?.includes('manage'));
   const [files, setFiles] = useState([]), [editorKey, setEditorKey] = useState(0), [uploading, setUploading] = useState('');
   const [data, setData] = useState(null), [edit, setEdit] = useState(null), [error, setError] = useState(''), [notice, setNotice] = useState(''), [busy, setBusy] = useState(false), [search, setSearch] = useState(''), [propertyFilter, setPropertyFilter] = useState(''), [addingProperty, setAddingProperty] = useState(false), [revision, setRevision] = useState(0);
   useEffect(() => {
     let active = true;
-    Promise.all([customerRequest(base, { cache: 'no-store' }), customerRequest('/api/customers/staff/properties/', { cache: 'no-store' }), Promise.resolve(user.facilities || [])]).then(([u, p, f]) => { if (active) { setData({ units: u.results || u, properties: p.results || p, facilities: f.results || f }); setError(''); } }).catch(e => { if (active) setError(e.message); });
+    Promise.all([customerRequest(base, { cache: 'no-store' }), customerRequest('/api/customers/staff/properties/', { cache: 'no-store' }), Promise.resolve(user.facilities || [])]).then(([u, p, f]) => { if (active) { setData({ units: (u.results || u).filter(row => !property || row.facility === property.id), properties: (p.results || p).filter(row => !property || row.facility === property.id), facilities: f.filter(row => !property || row.id === property.id) }); setError(''); } }).catch(e => { if (active) setError(e.message); });
     return () => { active = false; };
-  }, [revision, user.facilities]);
+  }, [revision, user.facilities, property]);
   async function save(event) {
     event.preventDefault(); setError(''); setBusy(true); const fields = Object.fromEntries(new FormData(event.currentTarget));
     fields.images = fields.images.split('\n').map(url => url.trim()).filter(Boolean);
