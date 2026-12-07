@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { FileText, FolderOpen, QrCode } from 'lucide-react';
-import { useOutletContext } from 'react-router-dom';
-import { downloadBlob, downloadUrl, serviceNames, staffResource } from './api';
+import { ArrowLeft, Download, Link2, Printer, QrCode } from 'lucide-react';
+import { Link, useLocation, useNavigate, useOutletContext, useParams } from 'react-router-dom';
+import { downloadBlob, downloadUrl, publicEndpoint, resourcePublicUrl, serviceNames, staffResource } from './api';
+import { customerRequest } from '../customer/customerApi';
 import { ResourceRows } from './ResourceLibrary';
+import { ResourceStatus } from './StaffResourceLibrary';
 import './resources.css';
 
 const fields = [
@@ -10,6 +12,21 @@ const fields = [
   ['serving', 'Serving or terms'], ['dietary', 'Dietary information'],
   ['allergens', 'Allergens'], ['price', 'Price in KES'],
 ];
+const dining = ['restaurant', 'bar', 'lounge'];
+const resourceTypes = {
+  general: ['brochure', 'guest-information'],
+  restaurant: ['food-menu', 'brochure'],
+  bar: ['food-menu', 'brochure'],
+  lounge: ['food-menu', 'brochure'],
+  rooms: ['accommodation-information'],
+  private_stays: ['private-stay-information'],
+  conference: ['conference-package'],
+  garden: ['garden-package', 'brochure'],
+  kids_zone: ['kids-zone-information', 'brochure'],
+};
+const typesFor = (service, mode) => (resourceTypes[service] || resourceTypes.general)
+  .filter(category => mode !== 'upload' || category !== 'food-menu');
+const slugFor = title => title.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 100);
 const sourceServices = ['rooms', 'private_stays', 'conference'];
 const blank = { property: '', slug: '', service: 'general', category: '', title: '', description: '', rows: [], landscape: false };
 const emptyRow = { name: '', category: '', description: '', price: '', available: true, hidden: false };
@@ -17,6 +34,8 @@ const post = body => ({ method: 'POST', body: JSON.stringify(body) });
 
 function SheetEditor({ rows, change }) {
   const [announcement, setAnnouncement] = useState('');
+  const [section, setSection] = useState('');
+  const add = category => change([...rows, { ...emptyRow, category }]);
   function patch(index, key, value) {
     change(rows.map((row, i) => i === index ? { ...row, [key]: value } : row));
   }
@@ -28,14 +47,19 @@ function SheetEditor({ rows, change }) {
   }
   return <section aria-label="Sheet editor">
     <p className="hr-visually-hidden" role="status">{announcement}</p>
-    <button type="button" onClick={() => change([...rows, { ...emptyRow, category: rows.at(-1)?.category || '' }])}>Add row</button>
+    <div className="menu-editor-heading"><div><h3>Menu items</h3><p>Items with the same section name appear together on the guest menu and PDF.</p></div>
+      <button type="button" disabled={rows.length >= 500} onClick={() => add(rows.at(-1)?.category || '')}>Add row</button>
+    </div>
+    <div className="menu-section-actions"><label>New section<input maxLength={80} value={section} onChange={event => setSection(event.target.value)} /></label>
+      <button type="button" disabled={!section.trim() || rows.length >= 500} onClick={() => { add(section.trim()); setSection(''); }}>Add section</button></div>
     <div className="resource-grid-scroll" tabIndex={0} role="region" aria-label="Editable resource rows">
       <table className="resource-grid"><thead><tr>{fields.map(([key, label]) => <th key={key} scope="col">{label}</th>)}
         <th scope="col">Available</th><th scope="col">Hidden</th><th scope="col">Row actions</th></tr></thead>
         <tbody>{rows.map((row, index) => <tr key={index}>{fields.map(([key, label]) => <td key={key}>
           {key === 'description'
-            ? <textarea aria-label={`${label}, row ${index + 1}`} value={row[key] || ''} onChange={event => patch(index, key, event.target.value)} />
-            : <input aria-label={`${label}, row ${index + 1}`} required={key === 'name'} inputMode={key === 'price' ? 'decimal' : undefined}
+            ? <textarea maxLength={5000} aria-label={`${label}, row ${index + 1}`} value={row[key] || ''} onChange={event => patch(index, key, event.target.value)} />
+            : <input aria-label={`${label}, row ${index + 1}`} required={key === 'name'} pattern={key === 'price' ? '[0-9]{1,8}([.][0-9]{1,2})?' : undefined}
+              maxLength={{ name: 150, category: 80, serving: 120, dietary: 160, allergens: 160 }[key]} inputMode={key === 'price' ? 'decimal' : undefined}
               value={row[key] ?? ''} onChange={event => patch(index, key, event.target.value)} />}
         </td>)}
           <td><input type="checkbox" aria-label={`Available, row ${index + 1}`} checked={row.available !== false} onChange={event => patch(index, 'available', event.target.checked)} /></td>
@@ -43,7 +67,7 @@ function SheetEditor({ rows, change }) {
           <td><div className="resource-row-actions">
             <button type="button" disabled={index === 0} onClick={() => shift(index, -1)} aria-label={`Move row ${index + 1} up`}>↑</button>
             <button type="button" disabled={index === rows.length - 1} onClick={() => shift(index, 1)} aria-label={`Move row ${index + 1} down`}>↓</button>
-            <button type="button" onClick={() => change([...rows.slice(0, index + 1), { ...row }, ...rows.slice(index + 1)])}>Duplicate</button>
+            <button type="button" disabled={rows.length >= 500} onClick={() => change([...rows.slice(0, index + 1), { ...row }, ...rows.slice(index + 1)])}>Duplicate</button>
             <button type="button" onClick={() => change(rows.filter((_, i) => i !== index))}>Delete</button>
           </div></td>
         </tr>)}</tbody></table>
@@ -98,44 +122,68 @@ function SpreadsheetImport({ rows, onImport }) {
   </section>;
 }
 
-export default function StaffResources() {
+export default function StaffResources({ creating = false, editing = false }) {
+  const { id } = useParams();
+  const { search } = useLocation();
+  return <ResourceEditor key={`${creating ? 'new' : id}:${editing}:${search}`} id={id} creating={creating} editing={editing} />;
+}
+
+function ResourceEditor({ id, creating, editing }) {
   const { property: workspaceProperty } = useOutletContext();
-  const [allCatalogue, setCatalogue] = useState([]);
-  const catalogue = allCatalogue.filter(item => !workspaceProperty || item.code === workspaceProperty.code);
-  const [filter, setFilter] = useState({ q: '', property: workspaceProperty?.code || '', service: '', category: '', status: '', updated: '', page: '1' });
+  const navigate = useNavigate();
+  const { search, state } = useLocation();
+  const params = new URLSearchParams(search);
+  const initialFormat = params.get('format') === 'pdf' ? 'upload' : 'sheet';
+  const requestedProperty = params.get('property');
+  const panel = params.get('panel');
+  const [load, setLoad] = useState(null);
+  const [attempt, setAttempt] = useState(0);
   const [draft, setDraft] = useState(null);
   const [dirty, setDirty] = useState(false);
-  const [mode, setMode] = useState('sheet');
+  const [mode, setMode] = useState(initialFormat);
   const [file, setFile] = useState(null);
   const [progress, setProgress] = useState(null);
   const [history, setHistory] = useState(null);
-  const [preview, setPreview] = useState(false);
+  const [publishedPreview, setPublishedPreview] = useState(null);
+  const [preview, setPreview] = useState(creating || editing ? false : 'desktop');
   const [media, setMedia] = useState(null);
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
+  const dialog = useRef(null);
+  const [confirmation, setConfirmation] = useState(null);
   const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
-  const [storage, setStorage] = useState(null);
-  const [reload, setReload] = useState(0);
-  const [listState, setListState] = useState(null);
-  const query = new URLSearchParams(Object.entries(filter).filter(([, value]) => value)).toString();
-  const listKey = query + ':' + reload;
-  const list = listState?.key === listKey ? listState.data : null;
-  const listError = listState?.key === listKey ? listState.error : null;
+  const [notice, setNotice] = useState(state?.draftSaved ? 'Draft saved.' : '');
+  const catalogue = (load?.catalogue || []).filter(item => !workspaceProperty || item.code === workspaceProperty.code);
   useEffect(() => {
     const controller = new AbortController();
-    staffResource('catalogue/', { signal: controller.signal }).then(result => {
-      if (!controller.signal.aborted) setCatalogue(result);
-    }).catch(error => { if (!controller.signal.aborted) setError(error.message); });
+    const { signal } = controller;
+    const request = id ? staffResource(`${id}/`, { signal }) : Promise.resolve(null);
+    Promise.all([staffResource('catalogue/', { signal }), request]).then(async ([available, item]) => {
+      if (signal.aborted) return;
+      if (item && workspaceProperty && item.property !== workspaceProperty.code) {
+        setLoad({ error: 'This resource belongs to another property. Switch properties to open it.' });
+        return;
+      }
+      setLoad({ catalogue: available });
+      const initial = available.find(entry => entry.code === (workspaceProperty?.code || requestedProperty))
+        || (!workspaceProperty && available[0]);
+      setDraft(item || { ...blank, property: initial?.code || '', category: typesFor('general', initialFormat)[0] });
+      setMode(item?.uploaded ? 'upload' : initialFormat);
+      try {
+        if (item && panel === 'history') {
+          const data = await staffResource(`${id}/history/`, { signal });
+          if (!signal.aborted) setHistory(data);
+        }
+        if (item?.status === 'published' && panel === 'qr') {
+          const blob = await staffResource(`${id}/qr/`, { signal, download: true });
+          if (!signal.aborted) setMedia({ url: URL.createObjectURL(blob), extension: 'png' });
+        }
+      } catch (error) {
+        if (!signal.aborted) setError(error.message);
+      }
+    }).catch(error => { if (!signal.aborted) setLoad({ error: error.message }); });
     return () => controller.abort();
-  }, [reload]);
-  useEffect(() => {
-    const controller = new AbortController();
-    staffResource(`?${query}`, { signal: controller.signal }).then(result => {
-      if (!controller.signal.aborted) setListState({ key: listKey, data: result });
-    }).catch(error => { if (!controller.signal.aborted) setListState({ key: listKey, error: error.message }); });
-    return () => controller.abort();
-  }, [query, listKey]);
+  }, [attempt, id, initialFormat, panel, requestedProperty, workspaceProperty]);
   useEffect(() => {
     const switchProperty = event => {
       if (busy || (dirty && !window.confirm('Discard unsaved resource changes?'))) event.preventDefault();
@@ -158,13 +206,8 @@ export default function StaffResources() {
     finally { lock.current = false; setBusy(false); }
   }
   function select(next) {
-    setDraft(next); setDirty(false); setFile(null); setHistory(null); setPreview(false); setMedia(null);
+    setDraft(next); setDirty(false); setFile(null); setHistory(null); setPreview(false); setPublishedPreview(null); setMedia(null);
     setMode(next?.uploaded ? 'upload' : 'sheet');
-  }
-  function open(item) {
-    if (dirty && !window.confirm('Discard unsaved changes?')) return;
-    if (!item) { select({ ...blank, property: catalogue[0]?.code || '' }); return; }
-    run(async () => select(await staffResource(`${item.id}/`)));
   }
   function change(key, value) {
     setDraft(current => ({ ...current, [key]: value }));
@@ -181,28 +224,37 @@ export default function StaffResources() {
         for (const key of ['property', 'slug', 'service', 'category', 'title', 'description', 'landscape', 'source', 'retain_pdf', 'revision']) {
           if (payload[key] != null) body.append(key, payload[key]);
         }
-        body.append('rows', JSON.stringify(payload.rows));
         body.append('pdf', file);
       }
       setProgress(null);
       const saved = await staffResource(draft.id ? `${draft.id}/` : '', { method: draft.id ? 'PUT' : 'POST', body, onProgress: file ? setProgress : undefined });
-      select(saved); setNotice('Draft saved.'); setReload(value => value + 1);
+      if (!draft.id) {
+        navigate(`/staff/resources/${saved.id}/edit`, { replace: true, state: { draftSaved: true } });
+        return;
+      }
+      select(saved); setNotice('Draft saved.');
     });
+  }
+  function confirm(title, description, label, action) {
+    setConfirmation({ title, description, label, action });
+    dialog.current.showModal();
   }
   function publish(revision, rollback = false) {
-    if (!window.confirm(rollback ? 'Republish this earlier revision at the permanent URL?' : 'Publish this revision on the guest website?')) return;
-    run(async () => {
-      await staffResource(`${draft.id}/publish/`, post({ revision, rollback }));
-      select(await staffResource(`${draft.id}/`)); setReload(value => value + 1);
-      setNotice(rollback ? 'Earlier revision republished.' : 'Resource published.');
-    });
+    confirm(rollback ? 'Republish this revision?' : 'Publish this resource?',
+      'Guests will see this revision at the permanent resource link, and its PDF will be available to download.',
+      rollback ? 'Republish' : 'Publish resource', () => run(async () => {
+        const published = await staffResource(`${draft.id}/publish/`, post({ revision, rollback }));
+        select(rollback ? { ...draft, status: published.status, published_revision: published.revision } : published);
+        setNotice(rollback ? 'Earlier revision republished.' : 'Resource published.');
+      }));
   }
   function archive() {
-    if (!window.confirm('Archive this resource and remove its public page?')) return;
-    run(async () => {
-      await staffResource(`${draft.id}/archive/`, post({}));
-      select(await staffResource(`${draft.id}/`)); setReload(value => value + 1); setNotice('Resource archived.');
-    });
+    confirm('Archive this resource?', 'The guest page, published PDF and QR destination will become unavailable until you publish again.',
+      'Archive resource', () => run(async () => {
+        await staffResource(`${draft.id}/archive/`, post({}));
+        select({ ...draft, status: 'archived' });
+        setNotice('Resource archived.');
+      }));
   }
   function asset(path, extension, display = false) {
     run(async () => {
@@ -212,10 +264,17 @@ export default function StaffResources() {
     });
   }
   const property = catalogue.find(item => item.code === draft?.property);
-  const canEdit = Boolean(property);
+  const canEdit = Boolean(property) && (creating || editing);
   const isSource = sourceServices.includes(draft?.service);
   const canPublish = draft?.id && !dirty && canEdit;
-  const publicUrl = draft ? new URL(draft.path || '/', 'https://www.elparaisohotelltd.com').href : '';
+  const publicUrl = draft?.path ? resourcePublicUrl(draft) : '';
+  const qrWorkspace = panel === 'qr' && !editing;
+  function copyPublicUrl() {
+    run(async () => {
+      await navigator.clipboard.writeText(publicUrl);
+      setNotice('Public URL copied.');
+    });
+  }
   function choosePdf(event) {
     event.target.setCustomValidity('');
     const selected = event.target.files[0];
@@ -230,48 +289,54 @@ export default function StaffResources() {
     setFile(selected || null);
     setDirty(true);
   }
-  return <div className="staff-resources">
-    <header><h1><FolderOpen size={28} aria-hidden="true" /> Resource Library</h1>
-      {!!catalogue.length && <>
-        <button type="button" onClick={() => open()} disabled={busy}>Create resource</button>
-        <button type="button" disabled={busy} onClick={() => run(async () => setStorage(await staffResource('storage_usage/')))}>Check PDF storage</button>
-      </>}</header>
-    {storage && <p role="status">{storage.files} stored PDFs · {(storage.bytes / (1024 * 1024)).toFixed(2)} MiB
-      {storage.missing > 0 && ` · ${storage.missing} missing files`}</p>}
-    <div className="resource-filters">
-      {[['q', 'Search title', 'search'], ['category', 'Category', 'text'], ['updated', 'Updated since', 'date']].map(([key, label, type]) =>
-        <label key={key}>{label}<input type={type} value={filter[key]} onChange={event => setFilter({ ...filter, [key]: event.target.value, page: '1' })} /></label>)}
-      <label>Service<select value={filter.service} onChange={event => setFilter({ ...filter, service: event.target.value, page: '1' })}>
-        <option value="">All services</option>{Object.entries(serviceNames).filter(([key]) => !workspaceProperty || !catalogue.length || catalogue[0].services.includes(key)).map(([key, name]) => <option key={key} value={key}>{name}</option>)}</select></label>
-      <label>Status<select value={filter.status} onChange={event => setFilter({ ...filter, status: event.target.value, page: '1' })}>
-        <option value="">All statuses</option>{['draft', 'published', 'archived'].map(value => <option key={value}>{value}</option>)}</select></label>
-    </div>
-    {error && <p role="alert">{error}</p>}{notice && <p role="status">{notice}</p>}
-    {listError && <div className="portal-alert" role="alert">{listError} <button onClick={() => setReload(value => value + 1)}>Retry</button></div>}
-    {!list && !listError && <div className="operations-skeleton" role="status">Loading resources…</div>}
-    {list?.results.length > 0 && <div className="staff-resource-table" role="region" tabIndex={0} aria-label="Resource library table"><table>
-      <thead><tr>{['Resource', 'Property', 'Service', 'Type', 'Status', 'Latest revision', 'Actions'].map(label => <th scope="col" key={label}>{label}</th>)}</tr></thead>
-      <tbody>{list.results.map(item => <tr key={item.id}><th scope="row"><FileText size={15} aria-hidden="true" /> {item.title}</th>
-        <td>{item.property_name}</td><td>{serviceNames[item.service] || item.service}</td><td>{item.category} · {item.uploaded ? 'PDF' : 'Sheet'}</td>
-        <td><span className={`booking-status status-${item.status === 'published' ? 'confirmed' : 'new'}`}>{item.status}</span>{item.published_revision && item.published_revision !== item.revision ? ' · Unpublished edits' : ''}</td>
-        <td>{new Date(item.date).toLocaleDateString('en-KE', { timeZone: 'Africa/Nairobi' })} · #{item.revision}</td>
-        <td><button type="button" disabled={busy} onClick={() => open(item)} aria-label={`Open ${item.title}`}>Open</button></td></tr>)}</tbody>
-    </table></div>}
-    {list && !list.results.length && <p>No resources match these filters.</p>}
-    {list && (list.next || list.previous) && <div className="resource-row-actions">
-      <button disabled={!list.previous} onClick={() => setFilter({ ...filter, page: String(Number(filter.page) - 1) })}>Previous</button>
-      <button disabled={!list.next} onClick={() => setFilter({ ...filter, page: String(Number(filter.page) + 1) })}>Next</button>
-    </div>}
-    {draft && <section className="staff-resource-panel"><h2>{draft.id ? 'Resource draft' : 'New resource'}</h2>
-      <form onSubmit={save}><fieldset disabled={busy || !canEdit}>
+  return <main className="staff-resources resource-editor-workspace">
+    <Link className="resource-back" to="/staff/resources"><ArrowLeft size={17} /> Resource Library</Link>
+    <header className="workspace-page-heading">
+      <div><h1>{creating ? (initialFormat === 'upload' ? 'Upload PDF' : 'New resource') : draft?.title || 'Resource'}</h1>
+      <p>{draft?.id ? `${draft.property_name} · ${serviceNames[draft.service] || draft.service} · Revision ${draft.revision}` : 'Choose a property and service, then prepare your first draft.'}</p></div>
+      {draft?.id && <div className="workspace-actions"><ResourceStatus item={draft} />{!editing && property && <Link className="portal-button" to={`/staff/resources/${draft.id}/edit`}>Edit resource</Link>}</div>}
+    </header>
+    {error && <p className="portal-alert" role="alert">{error}</p>}
+    {notice && <p className="resource-notice" role="status">{notice}</p>}
+    {load?.error && <div className="workspace-panel" role="alert"><p>{load.error}</p><button type="button" onClick={() => { setLoad(null); setAttempt(value => value + 1); }}>Retry</button></div>}
+    {!load && <p role="status">Loading resource…</p>}
+    {creating && load?.catalogue && !catalogue.length && <div className="workspace-panel"><h2>Resource creation unavailable</h2><p>Your account needs permission to manage a supported property.</p></div>}
+    {draft?.published_revision && draft.published_revision !== draft.revision && <p className="resource-notice">Published revision {draft.published_revision} remains live. Revision {draft.revision} is an unpublished draft.</p>}
+    {draft && qrWorkspace && <section className="staff-resource-panel resource-qr-workspace" aria-label="QR management">
+      <div><h2>Permanent QR code</h2>
+        {draft.status === 'published' ? <><p>Use this link on printed menus and signs. Published updates keep the same address.</p>
+          <a className="resource-permanent-url" href={publicUrl} target="_blank" rel="noreferrer">{publicUrl}</a>
+          <div className="resource-row-actions">
+            <button type="button" onClick={copyPublicUrl}><Link2 size={16} /> Copy permanent link</button>
+            <button type="button" onClick={() => asset('qr/', 'png')} disabled={busy}><Download size={16} /> Download QR PNG</button>
+            {media && <button type="button" onClick={() => window.print()}><Printer size={16} /> Print QR code</button>}
+          </div>
+          <div className="resource-row-actions">
+            <a href={publicUrl} target="_blank" rel="noreferrer">Open published resource</a>
+            <a href={downloadUrl(draft)}>Download published PDF</a>
+            <Link to={`/staff/resources/${draft.id}`}>Resource overview</Link>
+          </div></> : <p>Publish the resource to make its QR code available.</p>}
+      </div>
+      {media?.extension === 'png' ? <ResourceQR resource={draft} url={publicUrl} image={media.url} /> :
+        draft.status === 'published' && !error && <p role="status">Loading QR code…</p>}
+    </section>}
+    {draft && !qrWorkspace && (!creating || catalogue.length > 0) && <section className="staff-resource-panel">
+      <h2>{creating ? 'Resource details' : canEdit ? 'Edit draft' : 'Resource preview'}</h2>
+      {canEdit && <form onSubmit={save}><fieldset disabled={busy || !canEdit}>
         <div className="resource-filters">
-          <label>Property<select value={draft.property} disabled={!!draft.id} onChange={event => setDraft({ ...draft, property: event.target.value, service: 'general' })}>
+          <label>Property<select value={draft.property} disabled={!!draft.id} onChange={event => { setDraft({ ...draft, property: event.target.value, service: 'general', category: typesFor('general', mode)[0] }); setDirty(true); }}>
             {catalogue.map(item => <option key={item.code} value={item.code}>{item.name}</option>)}</select></label>
-          <label>Service<select aria-label="Resource service" value={draft.service} disabled={!!draft.id} onChange={event => change('service', event.target.value)}>
-            {(property?.services || [draft.service]).map(key => <option key={key} value={key}>{serviceNames[key]}</option>)}</select></label>
-          <label>Category<input value={draft.category} disabled={!!draft.id} maxLength={80} required onChange={event => change('category', event.target.value)} /></label>
-          <label>Permanent slug<input value={draft.slug} disabled={!!draft.id} pattern="[a-z0-9_-]+" maxLength={100} required onChange={event => change('slug', event.target.value)} /></label>
-          <label>Title<input value={draft.title} required maxLength={150} onChange={event => change('title', event.target.value)} /></label>
+          <label>Service<select aria-label="Resource service" value={draft.service} disabled={!!draft.id} onChange={event => { const service = event.target.value; setDraft({ ...draft, service, category: typesFor(service, mode)[0] }); setDirty(true); }}>
+            {(property?.services || [draft.service]).filter(key => mode !== 'upload' || !sourceServices.includes(key)).map(key => <option key={key} value={key}>{serviceNames[key] || key}</option>)}</select></label>
+          <label>Category<select aria-label="Category" value={draft.category} disabled={!!draft.id} onChange={event => change('category', event.target.value)}>
+            {[...new Set([draft.category, ...typesFor(draft.service, mode)])].filter(Boolean).map(type => <option key={type} value={type}>{type}</option>)}
+          </select></label>
+          <label>Permanent slug<input value={draft.slug} disabled={!!draft.id} pattern="[a-z0-9_\-]+" maxLength={100} required onChange={event => change('slug', event.target.value)} /></label>
+          <label>Title<input value={draft.title} required maxLength={150} onChange={event => {
+            const title = event.target.value;
+            setDraft({ ...draft, title, slug: !draft.id && (!draft.slug || draft.slug === slugFor(draft.title)) ? slugFor(title) : draft.slug });
+            setDirty(true);
+          }} /></label>
           <label>Page orientation<select value={draft.landscape ? 'landscape' : 'portrait'} onChange={event => change('landscape', event.target.value === 'landscape')}>
             <option>portrait</option><option>landscape</option></select></label>
         </div>
@@ -279,42 +344,73 @@ export default function StaffResources() {
         {isSource ? <p>Prices are taken from the current property pricing records when saving the draft.</p>
           : <label>Creation method<select value={mode} onChange={event => { setMode(event.target.value); setFile(null); setDirty(true); }}>
             <option value="sheet">Editable sheet</option><option value="spreadsheet">Import spreadsheet</option>
-            <option value="upload" disabled={draft.category === 'food-menu' && ['restaurant', 'bar', 'lounge'].includes(draft.service)}>Upload PDF</option>
-            {['restaurant', 'bar', 'lounge'].includes(draft.service) && <option value="source">Start from existing menu</option>}
+            <option value="upload" disabled={draft.category === 'food-menu' && dining.includes(draft.service)}>Upload PDF</option>
+            {dining.includes(draft.service) && <option value="source">Start from existing menu</option>}
           </select></label>}
-        {!isSource && mode === 'upload' && <label>PDF file<input type="file" accept="application/pdf,.pdf" required={!draft.uploaded}
-          onChange={choosePdf} /></label>}
+        {!isSource && mode === 'upload' && <label>PDF file<input key={draft.revision || 'new'} type="file" accept="application/pdf,.pdf" required={!draft.uploaded}
+          onChange={choosePdf} /><small>Static, unencrypted PDF with up to 100 pages and a maximum of 8 MiB.</small></label>}
         {!isSource && mode === 'spreadsheet' && <SpreadsheetImport rows={draft.rows} onImport={rows => { change('rows', rows); setMode('sheet'); }} />}
         {!isSource && ['sheet', 'spreadsheet'].includes(mode) && <SheetEditor rows={draft.rows} change={value => change('rows', value)} />}
         <button type="submit">{busy ? 'Working…' : 'Save draft'}</button>{busy && file && <progress aria-label="Uploading PDF" max={1} value={progress ?? undefined} />}{dirty && <span> Unsaved changes</span>}
-      </fieldset></form>
-      <div className="resource-row-actions">
+      </fieldset></form>}
+      <div className="resource-row-actions" id="publication">
         <button type="button" onClick={() => setPreview(preview === 'desktop' ? false : 'desktop')} aria-expanded={preview === 'desktop'}>Desktop preview</button>
         <button type="button" onClick={() => setPreview(preview === 'mobile' ? false : 'mobile')} aria-expanded={preview === 'mobile'}>Mobile preview</button>
         {draft.id && <><button type="button" disabled={dirty || busy} onClick={() => asset('preview/', 'pdf', true)}>Preview saved PDF</button>
           <button type="button" disabled={dirty || busy} onClick={() => asset('preview/', 'pdf')}>Download draft PDF</button>
-          <button type="button" disabled={!canPublish || busy} onClick={() => publish(draft.revision)}>Publish revision</button>
-          <button type="button" disabled={!canPublish || busy || draft.status === 'archived'} onClick={archive}>Archive</button>
+          {canEdit && <button type="button" className="resource-publish" disabled={!canPublish || busy} onClick={() => publish(draft.revision)}>Publish revision</button>}
+          {canEdit && <button type="button" disabled={!canPublish || busy || draft.status === 'archived'} onClick={archive}>Archive</button>}
           <button type="button" disabled={busy} onClick={() => run(async () => setHistory(await staffResource(`${draft.id}/history/`)))}>Revision history</button></>}
       </div>
       {draft.status === 'published' && <div className="resource-row-actions">
         <a href={publicUrl} target="_blank" rel="noreferrer">Open published resource</a>
-        <button type="button" onClick={() => run(async () => { await navigator.clipboard.writeText(publicUrl); setNotice('Public URL copied.'); })}>Copy public URL</button>
-        <button type="button" onClick={() => asset('qr/', 'png', true)}><QrCode size={16} aria-hidden="true" /> Preview QR code</button>
+        {draft.published_revision !== draft.revision && <button type="button" disabled={busy} onClick={() => run(async () => {
+          setPublishedPreview(await customerRequest(publicEndpoint(draft.property, draft.slug)));
+          if (!draft.uploaded) setPreview('desktop');
+        })}>Compare published version</button>}
+        <button type="button" onClick={copyPublicUrl}>Copy public URL</button>
+        <button type="button" onClick={() => asset('qr/', 'png', true)}><QrCode size={16} aria-hidden="true" /> View QR code</button>
         <button type="button" onClick={() => asset('qr/', 'png')}>Download QR PNG</button>
         <a href={downloadUrl(draft)}>Download published PDF</a>
       </div>}
-      {preview && <div className={`resource-preview ${preview === "mobile" ? "resource-mobile-preview" : ""}`}><h3>{draft.title}</h3><p>{draft.description}</p>
+      {publishedPreview && <section className="resource-preview" aria-label="Currently published revision">
+        <h3>Currently published · Revision {publishedPreview.revision}</h3>
+        <p><strong>{publishedPreview.title}</strong></p><p>{publishedPreview.description}</p>
+        {publishedPreview.uploaded ? <a href={downloadUrl(publishedPreview)}>Download currently published PDF</a> : <ResourceRows rows={publishedPreview.rows} />}
+      </section>}
+      {file && <LocalPdfPreview file={file} />}
+      {preview && mode !== 'upload' && <div className={`resource-preview ${preview === "mobile" ? "resource-mobile-preview" : ""}`}><h3>{publishedPreview ? 'Draft preview' : draft.title}</h3>{publishedPreview && <p><strong>{draft.title}</strong></p>}<p>{draft.description}</p>
         <ResourceRows rows={draft.rows.filter(row => !row.hidden)} /></div>}
       {media && (media.extension === 'pdf' ? <iframe title="Saved resource PDF preview" src={media.url} />
-        : <figure className="resource-qr-paper">
-          <img className="resource-qr" src={media.url} alt={`QR code for ${draft.title}`} />
-          <figcaption>{draft.title}</figcaption>
-          <button type="button" onClick={() => window.print()}>Print QR code</button>
-        </figure>)}
+        : <div><ResourceQR resource={draft} url={publicUrl} image={media.url} />
+          <div className="resource-row-actions"><Link to={`/staff/resources/${draft.id}?panel=qr`}>Manage QR code</Link>
+            <button type="button" onClick={() => window.print()}>Print QR code</button></div></div>)}
       {history && <div><h3>Revision history</h3><ul>{history.revisions.map(item => <li key={item.id}>{item.title} · {new Date(item.created_at).toLocaleString()}
-        {' '}<button disabled={!canPublish || busy || draft.published_revision === item.id} onClick={() => publish(item.id, true)}>Republish revision</button></li>)}</ul>
+        {canEdit && <button disabled={!canPublish || busy || draft.published_revision === item.id} onClick={() => publish(item.id, true)}>Republish revision</button>}</li>)}</ul>
         <h3>Publication history</h3><ul>{history.events.map((event, index) => <li key={index}>{event.action} · Revision {event.revision_id || '—'} · Staff {event.actor_id || '—'}</li>)}</ul></div>}
     </section>}
-  </div>;
+    <dialog ref={dialog} className="staff-confirmation" aria-labelledby="resource-confirm-title">
+      {confirmation && <><h2 id="resource-confirm-title">{confirmation.title}</h2><p>{confirmation.description}</p>
+        <form method="dialog" className="workspace-actions"><button autoFocus value="cancel">Cancel</button>
+          <button type="button" onClick={() => { dialog.current.close(); confirmation.action(); }}>{confirmation.label}</button></form></>}
+    </dialog>
+  </main>;
+}
+
+function ResourceQR({ resource, url, image }) {
+  return <figure className="resource-qr-paper">
+    <img className="resource-qr" src={image} alt={`QR code for ${resource.title}`} />
+    <figcaption>{resource.title}<p>{url}</p></figcaption>
+  </figure>;
+}
+
+function LocalPdfPreview({ file }) {
+  const frame = useRef(null);
+  useEffect(() => {
+    const url = URL.createObjectURL(file);
+    const element = frame.current;
+    element.src = url;
+    return () => { element.removeAttribute('src'); URL.revokeObjectURL(url); };
+  }, [file]);
+  return <iframe ref={frame} title="Selected PDF preview" />;
 }

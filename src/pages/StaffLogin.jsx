@@ -23,7 +23,7 @@ export default function StaffLogin() {
 
     try {
       await staffApi.login(username, password);
-      navigate("/staff/dashboard", { replace: true });
+      navigate(/^\/staff\/(?!login(?:[/?]|$))/.test(state?.returnTo || "") ? state.returnTo : "/staff/dashboard", { replace: true });
     } catch (err) {
       setError(err.message);
     } finally {

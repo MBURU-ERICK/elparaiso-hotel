@@ -94,14 +94,14 @@ test('staff authentication, property scope, resource revisions, feedback and mob
     assert.equal(await page.getByText('Hotel booking fixture').count(), 0);
     assert.equal(await page.getByText('Hotel room inventory today').count(), 0);
     assert.equal(await page.getByRole('link', { name: 'Hotel rooms', exact: true }).count(), 0);
-    await page.getByRole('link', { name: 'Booking inbox', exact: true }).click();
+    await page.getByRole('navigation', { name: 'Staff navigation' }).getByRole('link', { name: 'Booking inbox', exact: true }).click();
     await page.getByText('Resort booking fixture').waitFor();
     assert.equal(await page.getByText('Hotel booking fixture').count(), 0);
     await selector.selectOption(String(hotel.id));
     await page.getByRole('link', { name: 'Resource Library', exact: true }).click();
-    await page.getByRole('button', { name: 'Create resource' }).click();
+    await page.getByRole('link', { name: 'Create resource' }).click();
     await page.getByLabel('Resource service', { exact: true }).selectOption('restaurant');
-    await page.getByLabel('Category', { exact: true }).last().fill('food-menu');
+    await page.getByLabel('Category', { exact: true }).selectOption('food-menu');
     await page.getByLabel('Permanent slug').fill('dinner');
     await page.getByLabel('Title', { exact: true }).fill('Dinner menu');
     await page.getByRole('button', { name: 'Add row' }).click();
@@ -112,6 +112,7 @@ test('staff authentication, property scope, resource revisions, feedback and mob
     assert.equal(writes, 1);
     assert.equal(published, undefined);
     await page.getByRole('button', { name: 'Publish revision' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Publish resource' }).click();
     await page.getByText('Resource published.', { exact: true }).waitFor();
     assert.equal(published.rows[0].price, '150.00');
     const permanentLink = await page.getByRole('link', { name: 'Open published resource' }).getAttribute('href');
@@ -123,10 +124,13 @@ test('staff authentication, property scope, resource revisions, feedback and mob
     await page.getByText('Draft saved.', { exact: true }).waitFor();
     assert.equal(published.rows[0].price, '150.00');
     await page.getByRole('button', { name: 'Publish revision' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Publish resource' }).click();
     await page.getByText('Resource published.', { exact: true }).waitFor();
     assert.equal(published.rows[0].price, '175.00');
     assert.equal(await page.getByRole('link', { name: 'Open published resource' }).getAttribute('href'), permanentLink);
 
+    await page.getByRole('link', { name: 'Resource Library', exact: true }).first().click();
+    await page.getByRole('region', { name: 'Resource library table' }).waitFor();
     failedLists = 2;
     await page.getByLabel('Search title').fill('Dinner');
     await page.getByRole('button', { name: 'Retry', exact: true }).click();

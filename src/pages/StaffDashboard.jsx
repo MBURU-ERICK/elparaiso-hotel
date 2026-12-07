@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
-import { ArrowUpRight, BedDouble, CalendarDays, FolderOpen, Inbox, Star, Wallet } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, BedDouble, CalendarDays, FolderOpen, Inbox, Star, Upload, Wallet } from 'lucide-react';
 import { staffApi } from '../services/staffApi';
 import { customerRequest } from '../customer/customerApi';
 import { staffResource } from '../resources/api';
@@ -52,7 +52,12 @@ export default function StaffDashboard() {
   const accepted = rows?.filter(row => row.accepted_at && ['confirmed', 'checked_in'].includes(row.status));
   const stays = accepted?.filter(row => ['hotel', 'airbnb'].includes(row.service));
   const conferences = accepted?.filter(row => row.service === 'conference' && row.start_date >= day).sort((a, b) => a.start_date.localeCompare(b.start_date));
+  const hotel = data?.hotel?.summary;
+  const upcoming = stays?.filter(row => row.status === 'confirmed' && row.start_date >= day)
+    .sort((a, b) => a.start_date.localeCompare(b.start_date));
+  const occupancy = hotel?.total_rooms ? Math.round(hotel.occupied_rooms / hotel.total_rooms * 100) : null;
   const stats = [
+    [BedDouble, 'Room occupancy', occupancy == null ? null : occupancy + '%', '/staff/rooms'],
     [Inbox, 'New booking requests', rows?.filter(row => row.status === 'new').length, '/staff/customers?status=new'],
     [CalendarDays, 'Confirmed guest reservations', accepted?.filter(row => row.status === 'confirmed').length, '/staff/guest-reservations?status=confirmed'],
     [BedDouble, 'Guest stays arriving', stays?.filter(row => row.status === 'confirmed' && row.start_date === day).length, '/staff/guest-reservations'],
@@ -62,7 +67,13 @@ export default function StaffDashboard() {
     [FolderOpen, 'Published resources', data?.resources?.count, '/staff/resources'],
     [Wallet, 'Unpaid guest invoices', data?.inbox?.outstanding == null ? null : data.inbox.unpaid_invoices, '/staff/customers'],
   ].filter(([, , count]) => count != null);
-  const hotel = data?.hotel?.summary;
+  const quick = [
+    [Inbox, 'Booking inbox', '/staff/customers', canView],
+    [Star, 'Manage guest reviews', '/staff/reviews', canManage],
+    [FolderOpen, 'Create resource', '/staff/resources/new', canManage && (!property || property.code)],
+    [Upload, 'Upload document', '/staff/resources/new?format=pdf', canManage && (!property || property.code)],
+    [FolderOpen, 'Update menu', '/staff/resources?category=food-menu', canManage && (!property || property.code)],
+  ].filter(([, , , allowed]) => allowed);
 
   return <main className="operations-home">
     <header className="workspace-page-heading"><div><h1>Operations overview</h1><p>{property?.name || 'Assigned properties'} · {new Intl.DateTimeFormat('en-KE', { dateStyle: 'full', timeZone: 'Africa/Nairobi' }).format(new Date())}</p></div>
@@ -71,11 +82,30 @@ export default function StaffDashboard() {
     {!canView && <section className="workspace-panel"><h2>No assigned property</h2><p>An administrator can assign you to a property.</p></section>}
     {!data && <div className="operations-skeleton" role="status">Loading operations…</div>}
     {data && state.errors.length > 0 && <div role="alert" className="portal-alert"><h2>Some operations could not be loaded</h2><ul>{state.errors.map(([source, message]) => <li key={source}>{source}: {message}</li>)}</ul><button onClick={() => setAttempt(n => n + 1)}>Retry</button></div>}
-    {canView && <label className="workspace-search">Arrivals and departures date<input type="date" value={day} onChange={event => setDate(event.target.value)} /></label>}
-    {stats.length > 0 && <section className="operations-stats" aria-label="Operations totals">{stats.map(([Icon, title, value, to]) => <Link className="operations-stat" key={title} to={to}><Icon size={18} aria-hidden="true" /><strong>{value}</strong><p>{title}</p></Link>)}</section>}
-    {hotel && <section className="workspace-panel"><div className="workspace-panel-heading"><h2>Hotel room inventory today</h2><Link to="/staff/rooms">Manage hotel rooms</Link></div><p>{hotel.occupied_rooms} occupied · {hotel.available_rooms} available out of {hotel.total_rooms} in-service rooms</p><p>{hotel.arrivals_today} arrivals due · {hotel.departures_today} departures due</p>{hotel.booked_accommodation_value != null && <p>{money(hotel.booked_accommodation_value)} in booked hotel accommodation across reservation dates</p>}</section>}
-    {data?.inbox?.outstanding != null && <section className="workspace-panel"><h2>Payment follow-up</h2><p>{money(data.inbox.outstanding)} outstanding on issued guest invoices across your payment assignments.</p></section>}
+    {canView && <div className="operations-section-heading"><h2>Operations totals</h2>
+      <label className="workspace-search">Arrivals and departures date<input type="date" value={day} onChange={event => setDate(event.target.value)} /></label></div>}
+    {stats.length > 0 && <section className="operations-stats" aria-label="Operations totals">{stats.map(([Icon, title, value, to]) => <Link className="operations-stat" key={title} to={to}>
+      <div><span>{title}</span><Icon size={17} aria-hidden="true" /></div><strong>{value}</strong></Link>)}</section>}
+    {data && <div className="operations-board">
+      {rows && <section className="workspace-panel operations-activity"><div className="workspace-panel-heading"><h2>Booking activity</h2><Link to="/staff/customers">View inbox <ArrowRight size={15} /></Link></div>
+        {!rows.length && <p className="operations-empty">No active booking requests in this property scope.</p>}
+        {rows.slice(0, 6).map(row => <Link className="operations-booking-row" key={row.id} to={`/staff/customers?request=${row.id}`}><div><strong>{row.company || row.name}</strong><p>{row.selection || row.service} · {row.start_date}</p></div><span className={`booking-status status-${row.status}`}>{row.status.replaceAll('_', ' ')}</span></Link>)}
+      </section>}
+      {quick.length > 0 && <section className="workspace-panel operations-quick"><h2>Quick actions</h2>
+        {quick.map(([Icon, label, to]) => <Link className="operations-quick-link" key={to} to={to}><Icon size={17} aria-hidden="true" /><span>{label}</span><ArrowUpRight size={15} aria-hidden="true" /></Link>)}
+      </section>}
+      {upcoming && <section className="workspace-panel"><div className="workspace-panel-heading"><h2>Upcoming arrivals</h2><Link to="/staff/guest-reservations">All bookings <ArrowRight size={15} /></Link></div>
+        {!upcoming.length && <p className="operations-empty">No confirmed arrivals from the selected date.</p>}
+        {upcoming.slice(0, 5).map(row => <Link className="operations-booking-row" key={row.id} to={`/staff/guest-reservations?request=${row.id}`}><div><strong>{row.name}</strong><p>{row.selection || row.service}</p></div><time dateTime={row.start_date}>{row.start_date}</time></Link>)}
+      </section>}
+      {hotel && <section className="workspace-panel"><div className="workspace-panel-heading"><h2>Hotel room inventory today</h2></div>
+        <p>{hotel.occupied_rooms} occupied · {hotel.available_rooms} available · {hotel.total_rooms} in service</p>
+        {occupancy !== null && <meter className="occupancy-meter" min="0" max="100" value={occupancy} aria-label="Room occupancy" />}
+        <p>{hotel.arrivals_today} arrivals due · {hotel.departures_today} departures due</p>
+        <Link className="inventory-link" to="/staff/rooms">Manage hotel rooms <ArrowRight size={15} /></Link>
+      </section>}
+    </div>}
+    {data?.inbox?.outstanding != null && <section className="workspace-panel"><h2>Outstanding payments</h2><p>{money(data.inbox.outstanding)} outstanding on issued guest invoices across your payment assignments.</p></section>}
     {conferences && (!property || property.has_conference) && <section className="workspace-panel"><div className="workspace-panel-heading"><h2>Upcoming conferences</h2><Link to="/staff/guest-reservations?service=conference">View conference bookings</Link></div>{conferences.length === 0 && <p>No accepted conferences from the selected date.</p>}{conferences.slice(0, 8).map(row => <Link className="operations-booking-row" key={row.id} to={`/staff/guest-reservations?request=${row.id}`}><div><strong>{row.company || row.name}</strong><p>{row.start_date} · {row.guests} guests</p></div><ArrowUpRight size={16} aria-hidden="true" /></Link>)}</section>}
-    {rows && <section className="workspace-panel"><div className="workspace-panel-heading"><h2>Recent active requests</h2><Link to="/staff/customers">View booking inbox</Link></div>{rows.length === 0 && <p>No active requests for this scope.</p>}{rows.slice(0, 6).map(row => <Link className="operations-booking-row" key={row.id} to={`/staff/customers?request=${row.id}`}><div><strong>{row.company || row.name}</strong><p>{row.selection || row.service} · {row.start_date}</p></div><span className={`booking-status status-${row.status}`}>{row.status.replaceAll('_', ' ')}</span></Link>)}</section>}
   </main>;
 }

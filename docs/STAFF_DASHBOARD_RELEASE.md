@@ -2,6 +2,18 @@
 
 The frontend candidate is on `release/consolidated-hospitality`, based on `736ec9d`. The API contract was audited against the checked-out Django release `23bc343`. This candidate uses the existing DRF endpoints, Django session cookies and CSRF tokens. It requires no new backend migration or permission changes.
 
+## Corrective staff release
+
+The production bundle inspected before this change registered the old staff dashboard and omitted the staff resource route. The release branch already had a mounted Resource Library, but resource creation and editing lived in local component state. GitHub recorded a failed Vercel deployment for the prior release commit, `563d7d6`.
+
+The current staff layout has one collapsible desktop sidebar and a keyboard-operable mobile drawer. Workspace selection is session-scoped. The Resource Library opens at `/staff/resources`, with separate creation, detail and edit routes at `/staff/resources/new`, `/staff/resources/:id` and `/staff/resources/:id/edit`. The detail route accepts `?panel=qr` for the print and download workspace and `?panel=history` for revision events. Django owns both the stable public destination and the published revision. The staff list date describes the latest revision. It uses Django's `date` field, which is the revision creation timestamp.
+
+The real-browser lifecycle test is `node --test tests/staff-resources-live.mjs`. Use a fresh loopback Django database and private temporary storage. Configure `STAFF_TEST_ORIGIN`, `STAFF_TEST_API`, `STAFF_TEST_MANAGER`, `STAFF_TEST_RESTRICTED`, `STAFF_TEST_PASSWORD`, `STAFF_TEST_PDF`, `STAFF_TEST_REPLACEMENT_PDF` and `STAFF_TEST_SCREENSHOTS`. The manager needs both properties and the restricted manager needs only Caanan Resort. Both PDF fixtures must be distinct static PDFs. Set `PLAYWRIGHT_MODULE` and `AXE_SCRIPT` as described below when using externally installed tooling. The test exercises authenticated navigation and refresh, draft isolation, menu publication and repricing, generated PDF download, identical QR bytes after publication, standalone PDF upload and replacement, archive behavior, authorization and responsive widths.
+
+## Previous candidate verification
+
+The sections below record the preceding candidate and the existing API inventory.
+
 ## Workspace and access
 
 - The ivory workspace groups reservations, operations, finance, content and administration in one responsive navigation tree. Staff can collapse the desktop sidebar or open the same links from a mobile menu. The header property selector comes from the authenticated staff profile.

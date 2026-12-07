@@ -69,6 +69,7 @@ function NotFound() {
 }
 
 const ResourceLibrary = lazy(() => import("./resources/ResourceLibrary"));
+const StaffResourceLibrary = lazy(() => import("./resources/StaffResourceLibrary"));
 const StaffResources = lazy(() => import("./resources/StaffResources"));
 
 export default function App() {
@@ -135,7 +136,10 @@ export default function App() {
           <Route path="/staff/room-categories" element={<StaffRoomCategories />} />
           <Route path="/staff/rooms" element={<StaffRooms />} />
           <Route path="/staff/airbnb/rooms" element={<StaffAirbnbRooms />} />
-          <Route path="/staff/resources" element={<StaffResources />} />
+          <Route path="/staff/resources" element={<StaffResourceLibrary key={search} />} />
+          <Route path="/staff/resources/new" element={<StaffResources creating />} />
+          <Route path="/staff/resources/:id" element={<StaffResources />} />
+          <Route path="/staff/resources/:id/edit" element={<StaffResources editing />} />
           <Route path="/staff/reviews" element={<StaffReviews />} />
           <Route path="/staff/packages" element={<StaffPackages />} />
           <Route path="/staff/airbnb" element={<StaffAirbnb />} />

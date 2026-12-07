@@ -21,6 +21,10 @@ export function publicEndpoint(property, slug) {
   return `/api/resources/${encodeURIComponent(property)}/${encodeURIComponent(slug)}/`;
 }
 
+export function resourcePublicUrl(resource) {
+  return new URL(resource.path, 'https://www.elparaisohotelltd.com').href;
+}
+
 export function downloadUrl(resource) {
   return apiRequestUrl(`${publicEndpoint(resource.property, resource.slug)}pdf/`);
 }
