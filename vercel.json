@@ -343,6 +343,6 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "trailingSlash": false,
   "framework": "vite",
-  "buildCommand": "npm run build",
+  "buildCommand": "if [ \"$VERCEL_ENV\" = \"preview\" ]; then npm run build:staging; else npm run build; fi",
   "outputDirectory": "dist"
 }

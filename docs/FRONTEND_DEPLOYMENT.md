@@ -4,7 +4,7 @@ Vercel serves the React application at `https://www.elparaisohotelltd.com`. Its 
 
 ## Candidate build
 
-Use Node 24 and the repository lockfile. Vercel uses the Vite framework, runs `npm run build`, and serves `dist/`. The Vercel configuration has the redirects and SPA fallbacks for resource detail URLs, public paths, accounts and staff.
+Use Node 24 and the repository lockfile. Vercel uses the Vite framework, runs `npm run build` in production and `npm run build:staging` for Preview, and serves `dist/`. The Vercel configuration has the redirects and SPA fallbacks for resource detail URLs, public paths, accounts and staff.
 
 ```sh
 nvm use

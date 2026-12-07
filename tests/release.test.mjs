@@ -61,7 +61,7 @@ test('hosting publishes the complete dist output and revalidates HTML while cach
   const { readFile } = await import('node:fs/promises');
   const config = JSON.parse(await readFile('vercel.json', 'utf8'));
   assert.equal(config.outputDirectory, 'dist');
-  assert.equal(config.buildCommand, 'npm run build');
+  assert.match(config.buildCommand, /VERCEL_ENV.*preview.*npm run build:staging.*else npm run build/);
   assert.ok(config.headers.find(rule => rule.source === '/(.*)').headers.some(header => header.key === 'Cache-Control' && header.value.includes('must-revalidate')));
   assert.ok(config.headers.find(rule => rule.source === '/assets/:path*').headers.some(header => header.key === 'Cache-Control' && header.value.includes('immutable')));
 });
